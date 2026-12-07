@@ -160,7 +160,7 @@ impl StorageFacility {
                 return Err(GasError::Storage(format!("grid too coarse: a month's rate limit is below one level ({step:.0} MMBtu); raise grid_levels")));
             }
             let mut cur = vec![f64::NEG_INFINITY; n + 1];
-            for i in 0..=n {
+            for (i, current) in cur.iter_mut().enumerate() {
                 let lo = (i as i64 - max_dn).max(0);
                 let hi = (i as i64 + max_up).min(n as i64);
                 let mut best = f64::NEG_INFINITY;
@@ -177,7 +177,7 @@ impl StorageFacility {
                         best_d = j - i as i64;
                     }
                 }
-                cur[i] = best;
+                *current = best;
                 policy[k][i] = best_d;
             }
             next = cur;

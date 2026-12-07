@@ -54,6 +54,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "fq-cupricer-sys"
+version = "0.1.0"
+
+[[package]]
 name = "fq-fx"
 version = "0.1.0"
 dependencies = [
@@ -71,6 +75,15 @@ dependencies = [
  "fq-commod-core",
  "fq-core",
  "fq-rates",
+ "thiserror",
+]
+
+[[package]]
+name = "fq-gpu"
+version = "0.1.0"
+dependencies = [
+ "fq-core",
+ "fq-cupricer-sys",
  "thiserror",
 ]
 

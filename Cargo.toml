@@ -12,11 +12,15 @@ members = [
     "crates/fq-ags",    # grains, oilseeds, softs, livestock: listed months, expiry rules, crush, futures options, calendar spreads
     "crates/fq-models", # term-structure models: Hull-White 1F analytics, calibration, trinomial tree, simulation
     "crates/fq-py",     # PyO3 bindings -> python module `ferrumquant`
-    # "crates/fq-capi", # flat C ABI for Excel/XLL (added later)
+    # "crates/fq-capi", # flat C ABI for Excel/XLL (added later),
+    "crates/fq-cupricer-sys",
+    "crates/fq-gpu",
 ]
 # Plain `cargo build`/`cargo test` skip the Python bindings; `--workspace`
 # (or `maturin develop` in crates/fq-py) still builds them.
-default-members = ["crates/fq-core", "crates/fq-rates", "crates/fq-fx", "crates/fq-commod-core", "crates/fq-gas", "crates/fq-power", "crates/fq-oil", "crates/fq-metals", "crates/fq-ags", "crates/fq-models"]
+default-members = ["crates/fq-core", "crates/fq-rates", "crates/fq-fx", "crates/fq-commod-core", "crates/fq-gas", "crates/fq-power", "crates/fq-oil", "crates/fq-metals", "crates/fq-ags", "crates/fq-models",
+    "crates/fq-gpu",
+]
 
 [workspace.package]
 version = "0.1.0"

@@ -39,9 +39,8 @@ git clone https://github.com/tembolo1284/ferrumquant && cd ferrumquant
 ```
 
 Requirements: Rust 1.85+ (edition 2024); Python 3.9+ with `venv` for the
-bindings. `build.sh` runs on the bash 3.2 that ships with macOS. Current
-counts: 337 Rust tests across the ten library crates and 316 Python tests
-(QuantLib-Python cross-checks included; they skip when QuantLib is absent).
+bindings. `build.sh` runs on the bash 3.2 that ships with macOS. The Rust and Python suites include QuantLib-Python cross-checks, which skip
+when QuantLib is absent.
 
 ```python
 import ferrumquant as fq
@@ -77,3 +76,10 @@ print(hw.european_swaption(fq.Swaption(berm.exercise_dates[0], "payer", berm.und
  
 BSD-3-Clause. Pricing logic ported from QuantLib carries QuantLib's modified
 BSD license notice.
+
+## Optional cuPricer execution: Phase 9B
+
+fq-gpu prices European lognormal forward batches through a Rust CPU fallback
+or the optional cuPricer C ABI. Normal workspace builds require no CUDA or C++
+library. Native CPU/CUDA linking is opt-in and reports the backend and RNG used.
+See [GPU integration](docs/gpu.md) for setup, tests and model restrictions.

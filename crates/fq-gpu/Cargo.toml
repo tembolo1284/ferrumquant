@@ -1,0 +1,20 @@
+[package]
+name = "fq-gpu"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Optional cuPricer execution for European lognormal forward batches."
+
+[features]
+default = []
+native = ["dep:fq-cupricer-sys"]
+
+[dependencies]
+fq-core.workspace = true
+thiserror.workspace = true
+fq-cupricer-sys = { path = "../fq-cupricer-sys", optional = true, features = ["native"] }
+
+[lints]
+workspace = true

@@ -41,3 +41,12 @@ pricing code.
 self-contained xoshiro256** with a splitmix64 seeder, so results are
 reproducible across platforms and the workspace depends only on `thiserror`
 and `num-traits` outside tests.
+
+## Optional native execution
+
+fq-gpu accepts explicit European forward/discount inputs. Existing instrument
+and analytical APIs remain unchanged. The model seam does not include Hull-White
+rates Bermudans or Clewlow-Strickland commodity paths. Unsafe FFI and handle
+ownership are confined to fq-cupricer-sys; the application adapter retains the
+workspace's unsafe-code denial. Native contexts are neither Send nor Sync.
+See [GPU integration](gpu.md) for fallback, covariance and ownership rules.

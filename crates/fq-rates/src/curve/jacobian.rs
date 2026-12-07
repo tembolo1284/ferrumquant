@@ -197,11 +197,15 @@ mod tests {
         for i in 0..n {
             for j in 0..n {
                 let v = jac.matrix()[i][j];
-                if j > i {
-                    // A later quote cannot move an earlier node in a sequential bootstrap.
-                    assert_abs_diff_eq!(v, 0.0, epsilon = 1e-9);
-                } else if j == i {
-                    assert!(v > 0.5 && v < 1.5, "diag[{i}] = {v}");
+                match j.cmp(&i) {
+                    std::cmp::Ordering::Greater => {
+                        // A later quote cannot move an earlier node.
+                        assert_abs_diff_eq!(v, 0.0, epsilon = 1e-9);
+                    }
+                    std::cmp::Ordering::Equal => {
+                        assert!(v > 0.5 && v < 1.5, "diag[{i}] = {v}");
+                    }
+                    std::cmp::Ordering::Less => {}
                 }
             }
         }

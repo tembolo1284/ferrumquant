@@ -70,3 +70,16 @@ ignores the lag, so neither is used as a reference for that case.
 7. Generic `Real` for AD-based risk; criterion benches.
 8. `fq-capi` (flat C ABI) and Excel.
 9. Equities last.
+
+## Phase 9B cuPricer adapter
+
+Default-feature Rust CPU checks and native CPU C ABI checks passed locally,
+including analytical comparisons, reproducibility, metadata, invalid requests
+and numerical overflow rejection. Native layout is checked against the C header
+at build time. CUDA adapter execution remains a separate target-machine check;
+the original Phase 9A C ABI GPU tests and sanitizers passed on CUDA 12.6.
+
+See [GPU integration](gpu.md) for commands. A Rust native integration test is
+ignored in ordinary runs because it explicitly requires a CUDA-enabled library
+and working GPU. Run it by name with --ignored on that setup. Ordinary workspace
+CI does not link cuPricer or silently count a skipped CUDA test as GPU validation.

@@ -1,0 +1,17 @@
+[package]
+name = "fq-cupricer-sys"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Isolated safe ownership wrapper around the cuPricer v1 C ABI."
+links = "cupricer_c"
+build = "build.rs"
+
+[features]
+default = []
+native = []
+
+[lints]
+workspace = true
