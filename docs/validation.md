@@ -83,3 +83,13 @@ See [GPU integration](gpu.md) for commands. A Rust native integration test is
 ignored in ordinary runs because it explicitly requires a CUDA-enabled library
 and working GPU. Run it by name with --ignored on that setup. Ordinary workspace
 CI does not link cuPricer or silently count a skipped CUDA test as GPU validation.
+
+## Phase 9C instrument validation
+
+Phase 9B subsequently passed target native tests, Clippy, its explicit CUDA test
+and forward_batch example without fallback. The corresponding updated cuPricer
+check passed too. Phase 9C adds separate instrument-mapping tests against the
+existing futures-option and FX analytical pricers. Local CPU checks cover
+quantity/currency scaling, date conventions, mismatched inputs, immutable
+snapshots and overflow. New CUDA instrument acceptance remains pending.
+See [Instrument adapters](gpu_instruments.md) for commands and scope.

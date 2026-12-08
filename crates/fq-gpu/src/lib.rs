@@ -348,3 +348,6 @@ fn rust_batch(options: &[EuropeanForward], config: McConfig, n: u64, requested: 
         })
         .collect()
 }
+
+#[cfg(feature = "instruments")]
+pub mod instruments;

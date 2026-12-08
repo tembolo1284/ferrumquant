@@ -8,13 +8,21 @@ repository.workspace = true
 description = "Optional cuPricer execution for European lognormal forward batches."
 
 [features]
-default = []
+default = ["instruments"]
 native = ["dep:fq-cupricer-sys"]
+instruments = ["dep:fq-rates", "dep:fq-fx", "dep:fq-commod-core"]
 
 [dependencies]
 fq-core.workspace = true
 thiserror.workspace = true
+fq-rates = { workspace = true, optional = true }
+fq-fx = { workspace = true, optional = true }
+fq-commod-core = { workspace = true, optional = true }
 fq-cupricer-sys = { path = "../fq-cupricer-sys", optional = true, features = ["native"] }
 
 [lints]
 workspace = true
+
+[[example]]
+name = "instruments_batch"
+required-features = ["instruments"]

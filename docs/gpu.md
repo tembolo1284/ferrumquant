@@ -148,10 +148,11 @@ invalid requests, batch limits, visible fallback and numerical overflow.
 The finite-transition regression fails against the old native sampler and
 passes after rebuilding with the guard.
 
-The uploaded cuPricer Phase 9A log independently shows successful CUDA tests and
-all four device tools. That result predates this guard and Rust adapter. Run the
-commands above to validate the new target combination; Rust CUDA execution is
-still pending. No CUDA test pass is inferred from an ignored test.
+The target Phase 9B run passed native tests, Clippy and the explicitly
+requested CUDA integration test, including overflow rejection and context reuse.
+The forward_batch example reported Cuda, CurandPhilox and no fallback; its two
+prices differed from Black by about 0.29 and 0.56 SE. The updated cuPricer check
+also passed. These results apply to the tested Phase 9B execution path.
 
 The full default-feature workspace test suite, formatting and workspace Clippy
 checks passed locally. Native CPU tests and adapter Clippy checks also passed.
@@ -160,7 +161,14 @@ storage loop and curve test without changing their calculations.
 Cargo.lock changes when the new local crates are
 registered; commit the regenerated lockfile with the source.
 
-Later extensions can add instrument-specific convenience adapters and supported
-risk metrics. A gRPC pricing service could own contexts and accept bounded
+Phase 9C adds instrument-specific convenience adapters. Later extensions
+can expose supported risk metrics. A gRPC pricing service could own contexts and accept bounded
 batches from remote clients. It would use this same C ABI through the Rust
 adapter, while adding service deadlines and resource controls separately.
+
+## Phase 9C instrument inputs
+
+The default instruments feature adds Rust-only futures-option and FX-vanilla
+adapters. Native linking is still opt-in; --no-default-features retains the
+minimal execution API. See [Instrument adapters](gpu_instruments.md) for units,
+validation and the separate target CUDA acceptance commands.

@@ -82,8 +82,11 @@ dependencies = [
 name = "fq-gpu"
 version = "0.1.0"
 dependencies = [
+ "fq-commod-core",
  "fq-core",
  "fq-cupricer-sys",
+ "fq-fx",
+ "fq-rates",
  "thiserror",
 ]
 

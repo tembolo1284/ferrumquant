@@ -50,3 +50,12 @@ rates Bermudans or Clewlow-Strickland commodity paths. Unsafe FFI and handle
 ownership are confined to fq-cupricer-sys; the application adapter retains the
 workspace's unsafe-code denial. Native contexts are neither Send nor Sync.
 See [GPU integration](gpu.md) for fallback, covariance and ownership rules.
+
+## Prepared instrument snapshots
+
+Phase 9C resolves supported instrument inputs into immutable owned snapshots.
+It rejects mismatched curve dates, FX pairs and valuation dates in a batch.
+Commodity quote currency remains unspecified where the core curve has no
+currency field. FX quote/base/premium amounts are explicit. Shared MC shocks
+do not constitute a calibrated multi-asset model or a portfolio SE.
+See [Instrument adapters](gpu_instruments.md).

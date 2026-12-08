@@ -83,3 +83,10 @@ fq-gpu prices European lognormal forward batches through a Rust CPU fallback
 or the optional cuPricer C ABI. Normal workspace builds require no CUDA or C++
 library. Native CPU/CUDA linking is opt-in and reports the backend and RNG used.
 See [GPU integration](docs/gpu.md) for setup, tests and model restrictions.
+
+## Instrument execution adapters: Phase 9C
+
+fq-gpu now prepares European futures options and FX vanillas from existing
+ferrumquant instruments and market snapshots. It preserves expiry/delivery
+conventions and applies signed quantities once, with absolute SE scaling.
+Native linking remains optional. See [Instrument adapters](docs/gpu_instruments.md).
