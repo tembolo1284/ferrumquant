@@ -351,3 +351,7 @@ fn rust_batch(options: &[EuropeanForward], config: McConfig, n: u64, requested: 
 
 #[cfg(feature = "instruments")]
 pub mod instruments;
+
+#[cfg(feature = "instruments")]
+pub mod instrument_risk;
+pub mod risk;

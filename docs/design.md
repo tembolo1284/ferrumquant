@@ -6,8 +6,8 @@ model, so here market data is passed explicitly: a pricer takes `&DiscountCurve`
 and `&OvernightIndex` as arguments and returns a value. Risk is bump-and-reprice
 over cloned curves (`DiscountCurve::shifted`, `with_node_shift`,
 `FuturesCurve::shifted`, `bumped_month`), which also makes everything
-trivially parallel. Every shared type is asserted `Send + Sync` at compile
-time so a multithreaded risk engine can hold them as plain owned data.
+trivially parallel. Shared market-data types are asserted `Send + Sync` at compile time so a
+multithreaded risk engine can hold them as plain owned data.
 Algorithmic differentiation is planned via a generic `Real` type.
  
 **Dates are serial numbers.** `Date` is an Excel-compatible serial (days since
@@ -48,7 +48,8 @@ fq-gpu accepts explicit European forward/discount inputs. Existing instrument
 and analytical APIs remain unchanged. The model seam does not include Hull-White
 rates Bermudans or Clewlow-Strickland commodity paths. Unsafe FFI and handle
 ownership are confined to fq-cupricer-sys; the application adapter retains the
-workspace's unsafe-code denial. Native contexts are neither Send nor Sync.
+workspace's unsafe-code denial. Native contexts are neither `Send` nor `Sync`: unlike the shared market-data
+types above, these are per-worker execution handles.
 See [GPU integration](gpu.md) for fallback, covariance and ownership rules.
 
 ## Prepared instrument snapshots
@@ -59,3 +60,9 @@ Commodity quote currency remains unspecified where the core curve has no
 currency field. FX quote/base/premium amounts are explicit. Shared MC shocks
 do not constitute a calibrated multi-asset model or a portfolio SE.
 See [Instrument adapters](gpu_instruments.md).
+
+## Phase 9D: European risk adapter
+
+Forward Greeks, frozen-carry FX spot delta and scenario revaluation use coupled
+payoffs with covariance-aware errors. Quote-unit risk applies quantity once.
+See [coupled risk](gpu_risk.md) for units, model limits and explicit CUDA checks.

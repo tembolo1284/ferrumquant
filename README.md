@@ -90,3 +90,9 @@ fq-gpu now prepares European futures options and FX vanillas from existing
 ferrumquant instruments and market snapshots. It preserves expiry/delivery
 conventions and applies signed quantities once, with absolute SE scaling.
 Native linking remains optional. See [Instrument adapters](docs/gpu_instruments.md).
+
+## Phase 9D: European risk adapter
+
+Forward Greeks, frozen-carry FX spot delta and scenario revaluation use coupled
+payoffs with covariance-aware errors. Quote-unit risk applies quantity once.
+See [coupled risk](docs/gpu_risk.md) for units, model limits and explicit CUDA checks.

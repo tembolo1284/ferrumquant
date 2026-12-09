@@ -24,6 +24,10 @@ fn main() {
     println!("cargo:rerun-if-changed={}", header.display());
     println!("cargo:rerun-if-changed={}", lib.join("libcupricer_c.so").display());
 
+    let stencil_header = include.join("cupricer/cup_stencils.h");
+    assert!(stencil_header.is_file(), "Rebuild cuPricer with Phase 9D first");
+    println!("cargo:rerun-if-changed={}", stencil_header.display());
+
     let out = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR"));
     let probe = out.join("cup_layout.c");
 
@@ -31,7 +35,11 @@ fn main() {
         &probe,
         r#"
 #include <stddef.h>
-#include "cupricer/cup.h"
+#include "cupricer/cup_stencils.h"
+_Static_assert(CUP_STENCIL_API_VERSION == 1, "stencil version");
+_Static_assert(sizeof(cup_stencil_v1) == 208, "stencil layout");
+_Static_assert(offsetof(cup_stencil_v1, legs) == 16, "legs offset");
+_Static_assert(offsetof(cup_stencil_v1, coefficients) == 184, "weights offset");
 _Static_assert(CUP_ABI_VERSION == 1, "ABI version");
 _Static_assert(sizeof(cup_context_config_v1) == 24, "context layout");
 _Static_assert(sizeof(cup_mc_config_v1) == 32, "MC layout");

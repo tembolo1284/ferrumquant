@@ -35,6 +35,11 @@ volatility or a quoted percentage.
 It resolves the delivery-month forward, expiry discount factor and the existing
 instrument's time-to-expiry convention.
 
+**Discount dates differ by instrument:** this futures-option adapter discounts
+to expiry. The FX adapter discounts to delivery and uses volatility time to
+expiry. These are the existing instrument conventions, not a universal claim
+about exchange premium settlement.
+
 FuturesOption.quantity is the contract size in underlying units. The adapter's
 resolved quantity is contract size times position multiplier. A short two-lot
 WTI option with 1000 barrels per contract therefore has quantity -2000.
@@ -145,3 +150,9 @@ and example remain pending until run explicitly.
 After target acceptance, practical next steps include instrument-level risk
 adapters and measured batching workloads. A remote gRPC service can follow this
 execution boundary when there is a concrete remote-client requirement.
+
+## Phase 9D: European risk adapter
+
+Forward Greeks, frozen-carry FX spot delta and scenario revaluation use coupled
+payoffs with covariance-aware errors. Quote-unit risk applies quantity once.
+See [coupled risk](gpu_risk.md) for units, model limits and explicit CUDA checks.

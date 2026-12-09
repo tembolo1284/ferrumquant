@@ -16,7 +16,8 @@ Discount factors above one and deterministic limits are supported.
 Output price and SE are per unit quantity. Apply quantity to price and absolute
 quantity to SE. For FX, use the delivery forward and quote discount factor,
 with time to expiry for volatility. Dates, curves, currency and premium
-conventions remain the caller's responsibility. This first adapter returns no Greeks.
+conventions remain the caller's responsibility. The original price API returns no Greeks. See [coupled risk](gpu_risk.md)
+for the additive Phase 9D API.
 
 Hull-White rates Bermudans, Clewlow-Strickland commodity paths, path-dependent
 contracts and SABR simulation are outside the supported model. fq-core already

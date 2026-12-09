@@ -93,3 +93,9 @@ existing futures-option and FX analytical pricers. Local CPU checks cover
 quantity/currency scaling, date conventions, mismatched inputs, immutable
 snapshots and overflow. New CUDA instrument acceptance remains pending.
 See [Instrument adapters](gpu_instruments.md) for commands and scope.
+
+## Phase 9D: European risk adapter
+
+Forward Greeks, frozen-carry FX spot delta and scenario revaluation use coupled
+payoffs with covariance-aware errors. Quote-unit risk applies quantity once.
+See [coupled risk](gpu_risk.md) for units, model limits and explicit CUDA checks.

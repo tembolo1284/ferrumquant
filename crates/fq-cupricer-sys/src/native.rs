@@ -41,7 +41,7 @@ impl Config {
 }
 
 #[repr(C)]
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Default)]
 pub struct European {
     pub size: u32,
     pub version: u32,
@@ -223,3 +223,6 @@ impl Drop for Context {
         }
     }
 }
+
+mod risk;
+pub use risk::Stencil;
