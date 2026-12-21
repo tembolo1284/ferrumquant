@@ -33,11 +33,7 @@ unsafe extern "C" {
 }
 
 impl Context {
-    pub fn evaluate(
-        &mut self,
-        requests: &[Stencil],
-        config: Config,
-    ) -> Result<Vec<Estimate>, Error> {
+    pub fn evaluate(&mut self, requests: &[Stencil], config: Config) -> Result<Vec<Estimate>, Error> {
         if requests.is_empty() || requests.len() > 256 {
             return Err(protocol("stencil batch size must be 1..256"));
         }
@@ -70,11 +66,7 @@ impl Context {
             return Err(error.error(status));
         }
 
-        if output.iter().any(|r| {
-            r.size != size_of::<Estimate>() as u32
-                || r.version != ABI
-                || r.reserved != 0
-        }) {
+        if output.iter().any(|r| r.size != size_of::<Estimate>() as u32 || r.version != ABI || r.reserved != 0) {
             return Err(protocol("stencil result layout/version mismatch"));
         }
 

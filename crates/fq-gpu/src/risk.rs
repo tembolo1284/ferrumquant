@@ -12,11 +12,7 @@ pub struct Scenario {
 
 impl Default for Scenario {
     fn default() -> Self {
-        Self {
-            forward_shift: 0.0,
-            volatility_shift: 0.0,
-            discount_multiplier: 1.0,
-        }
+        Self { forward_shift: 0.0, volatility_shift: 0.0, discount_multiplier: 1.0 }
     }
 }
 
@@ -66,31 +62,19 @@ struct Stencil {
 impl RiskRequest {
     fn stencil(self) -> Result<Stencil, Error> {
         self.option.validate()?;
-        let mut s = Stencil {
-            legs: [self.option; 3],
-            weights: [1.0, 0.0, 0.0],
-            count: 1,
-        };
+        let mut s = Stencil { legs: [self.option; 3], weights: [1.0, 0.0, 0.0], count: 1 };
 
         match self.measure {
             Measure::Price => {}
-            Measure::ForwardDelta { bump }
-            | Measure::ForwardGamma { bump }
-            | Measure::Vega { bump } => {
+            Measure::ForwardDelta { bump } | Measure::ForwardGamma { bump } | Measure::Vega { bump } => {
                 if !bump.is_finite() || bump <= 0.0 {
                     return Err(Error::Invalid("bump must be finite and positive"));
                 }
 
                 let gamma = matches!(self.measure, Measure::ForwardGamma { .. });
-                let base = if matches!(self.measure, Measure::Vega { .. }) {
-                    self.option.volatility
-                } else {
-                    self.option.forward
-                };
+                let base = if matches!(self.measure, Measure::Vega { .. }) { self.option.volatility } else { self.option.forward };
 
-                if (base + bump).to_bits() == base.to_bits()
-                    || (base - bump).to_bits() == base.to_bits()
-                {
+                if (base + bump).to_bits() == base.to_bits() || (base - bump).to_bits() == base.to_bits() {
                     return Err(Error::Invalid("bump is below input resolution"));
                 }
 
@@ -112,13 +96,8 @@ impl RiskRequest {
                     s.weights = [0.5 / bump, -0.5 / bump, 0.0];
                 }
 
-                if s.weights[..s.count]
-                    .iter()
-                    .any(|w| !w.is_finite() || *w == 0.0)
-                {
-                    return Err(Error::Invalid(
-                        "bump produces invalid stencil coefficients",
-                    ));
+                if s.weights[..s.count].iter().any(|w| !w.is_finite() || *w == 0.0) {
+                    return Err(Error::Invalid("bump produces invalid stencil coefficients"));
                 }
             }
             Measure::ScenarioValue(shock) | Measure::ScenarioPnl(shock) => {
@@ -164,11 +143,7 @@ impl RiskRequest {
         }
 
         let value = weights * anchor + difference;
-        if value.is_finite() {
-            Ok(value)
-        } else {
-            Err(Error::Numerical)
-        }
+        if value.is_finite() { Ok(value) } else { Err(Error::Numerical) }
     }
 }
 
@@ -180,61 +155,33 @@ fn sample(o: EuropeanForward, z: f64, paired: bool) -> Result<f64, Error> {
         return Err(Error::Numerical);
     }
 
-    let a = if v <= 0.0 {
-        o.forward
-    } else {
-        o.forward * (drift + v * z).exp()
-    };
-    let b = if paired && v > 0.0 {
-        o.forward * (drift - v * z).exp()
-    } else {
-        a
-    };
+    let a = if v <= 0.0 { o.forward } else { o.forward * (drift + v * z).exp() };
+    let b = if paired && v > 0.0 { o.forward * (drift - v * z).exp() } else { a };
 
     if !a.is_finite() || !b.is_finite() {
         return Err(Error::Numerical);
     }
 
     let payoff = |f: f64| (o.kind.sign() * (f - o.strike)).max(0.0);
-    let value = o.discount
-        * if paired {
-            0.5 * payoff(a) + 0.5 * payoff(b)
-        } else {
-            payoff(a)
-        };
+    let value = o.discount * if paired { 0.5 * payoff(a) + 0.5 * payoff(b) } else { payoff(a) };
 
-    if value.is_finite() {
-        Ok(value)
-    } else {
-        Err(Error::Numerical)
-    }
+    if value.is_finite() { Ok(value) } else { Err(Error::Numerical) }
 }
 
 impl Pricer {
-    pub fn risk_batch(
-        &mut self,
-        requests: &[RiskRequest],
-        config: McConfig,
-    ) -> Result<Vec<RiskEstimate>, Error> {
+    pub fn risk_batch(&mut self, requests: &[RiskRequest], config: McConfig) -> Result<Vec<RiskEstimate>, Error> {
         if requests.is_empty() || requests.len() > 256 {
             return Err(Error::Invalid("batch size must be 1..256"));
         }
 
         let n = config.observations()?;
-        let stencils: Vec<_> = requests
-            .iter()
-            .map(|r| r.stencil())
-            .collect::<Result<_, _>>()?;
+        let stencils: Vec<_> = requests.iter().map(|r| r.stencil()).collect::<Result<_, _>>()?;
 
         match &mut self.engine {
             Engine::Rust => {
                 let mut rng = Xoshiro256StarStar::seed_from_u64(config.seed);
                 let mut stats = vec![Moments::default(); stencils.len()];
-                let stochastic = stencils.iter().any(|s| {
-                    s.legs[..s.count]
-                        .iter()
-                        .any(|o| o.volatility > 0.0 && o.expiry > 0.0)
-                });
+                let stochastic = stencils.iter().any(|s| s.legs[..s.count].iter().any(|o| o.volatility > 0.0 && o.expiry > 0.0));
 
                 for _ in 0..n {
                     let z = if stochastic { rng.next_gaussian() } else { 0.0 };
@@ -246,8 +193,7 @@ impl Pricer {
 
                         for j in 1..s.count {
                             weights += s.weights[j];
-                            difference += s.weights[j]
-                                * (sample(s.legs[j], z, config.antithetic)? - anchor);
+                            difference += s.weights[j] * (sample(s.legs[j], z, config.antithetic)? - anchor);
                         }
 
                         m.add(weights * anchor + difference);
@@ -258,10 +204,7 @@ impl Pricer {
                     .into_iter()
                     .map(|m| {
                         let se = m.se();
-                        if !m.mean.is_finite()
-                            || !m.m2.is_finite()
-                            || !se.is_finite()
-                        {
+                        if !m.mean.is_finite() || !m.m2.is_finite() || !se.is_finite() {
                             return Err(Error::Numerical);
                         }
 
@@ -273,11 +216,7 @@ impl Pricer {
                             requested: self.requested,
                             actual: Execution::RustCpu,
                             rng: Rng::Xoshiro256,
-                            fallback: if self.requested == Backend::Auto {
-                                Some(Fallback::NativeFeatureDisabled)
-                            } else {
-                                None
-                            },
+                            fallback: if self.requested == Backend::Auto { Some(Fallback::NativeFeatureDisabled) } else { None },
                         })
                     })
                     .collect()
@@ -305,11 +244,7 @@ impl Pricer {
                                 discount: o.discount,
                                 volatility: o.volatility,
                                 expiry: o.expiry,
-                                kind: if matches!(o.kind, OptionType::Call) {
-                                    0
-                                } else {
-                                    1
-                                },
+                                kind: if matches!(o.kind, OptionType::Call) { 0 } else { 1 },
                                 reserved: 0,
                             };
                         }
@@ -319,14 +254,7 @@ impl Pricer {
                     .collect();
 
                 context
-                    .evaluate(
-                        &input,
-                        fq_cupricer_sys::Config::new(
-                            config.payoff_paths,
-                            config.seed,
-                            config.antithetic,
-                        ),
-                    )
+                    .evaluate(&input, fq_cupricer_sys::Config::new(config.payoff_paths, config.seed, config.antithetic))
                     .map_err(native_error)?
                     .into_iter()
                     .map(|r| {
@@ -344,8 +272,7 @@ impl Pricer {
                             || !r.standard_error.is_finite()
                             || r.standard_error < 0.0
                             || r.fallback < 0
-                            || (r.fallback != 0
-                                && (self.requested != Backend::Auto || r.actual != 0))
+                            || (r.fallback != 0 && (self.requested != Backend::Auto || r.actual != 0))
                             || (expected < 2 && r.actual != expected)
                         {
                             return Err(Error::Protocol);
@@ -365,11 +292,7 @@ impl Pricer {
                             requested: self.requested,
                             actual,
                             rng,
-                            fallback: if r.fallback == 0 {
-                                None
-                            } else {
-                                Some(Fallback::NativeInitialization(r.fallback))
-                            },
+                            fallback: if r.fallback == 0 { None } else { Some(Fallback::NativeInitialization(r.fallback)) },
                         })
                     })
                     .collect()

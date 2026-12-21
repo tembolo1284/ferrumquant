@@ -11,33 +11,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         _ => return Err("usage: risk_batch [rust|cpu|cuda|auto]".into()),
     };
 
-    let o = EuropeanForward {
-        forward: 100.0,
-        strike: 100.0,
-        discount: 0.95,
-        volatility: 0.2,
-        expiry: 1.0,
-        kind: OptionType::Put,
-    };
+    let o = EuropeanForward { forward: 100.0, strike: 100.0, discount: 0.95, volatility: 0.2, expiry: 1.0, kind: OptionType::Put };
 
     let requests = [
         Measure::ForwardDelta { bump: 0.5 },
         Measure::ForwardGamma { bump: 1.0 },
         Measure::Vega { bump: 0.002 },
-        Measure::ScenarioPnl(Scenario {
-            forward_shift: -5.0,
-            ..Default::default()
-        }),
+        Measure::ScenarioPnl(Scenario { forward_shift: -5.0, ..Default::default() }),
     ]
     .map(|measure| RiskRequest { option: o, measure });
 
     let mut pricer = Pricer::new(Settings { backend, ..Default::default() })?;
     println!("measure,value,se,black_stencil,actual,rng,fallback");
 
-    for (request, row) in requests
-        .iter()
-        .zip(pricer.risk_batch(&requests, McConfig::default())?)
-    {
+    for (request, row) in requests.iter().zip(pricer.risk_batch(&requests, McConfig::default())?) {
         println!(
             "\"{:?}\",{:.10},{:.10},{:.10},{:?},{:?},{:?}",
             request.measure,

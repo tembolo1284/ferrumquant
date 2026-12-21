@@ -54,6 +54,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "fq-crypto"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "fq-core",
+ "fq-rates",
+ "thiserror",
+]
+
+[[package]]
 name = "fq-cupricer-sys"
 version = "0.1.0"
 

@@ -1,7 +1,5 @@
 //! Quote-unit risk on immutable prepared snapshots. Quantity is applied once.
-use crate::instruments::{
-    AmountEstimate, Denomination, InstrumentError, PreparedOption,
-};
+use crate::instruments::{AmountEstimate, Denomination, InstrumentError, PreparedOption};
 use crate::risk::{Measure, RiskEstimate, RiskRequest};
 use crate::{Error, McConfig, Pricer};
 
@@ -29,11 +27,7 @@ pub struct InstrumentRiskEstimate {
 }
 
 impl Pricer {
-    pub fn risk_instruments(
-        &mut self,
-        requests: &[InstrumentRiskRequest],
-        config: McConfig,
-    ) -> Result<Vec<InstrumentRiskEstimate>, InstrumentError> {
+    pub fn risk_instruments(&mut self, requests: &[InstrumentRiskRequest], config: McConfig) -> Result<Vec<InstrumentRiskEstimate>, InstrumentError> {
         if requests.is_empty() || requests.len() > 256 {
             return Err(Error::Invalid("batch size must be 1..256").into());
         }
@@ -52,12 +46,8 @@ impl Pricer {
             let (measure, factor) = match r.measure {
                 InstrumentMeasure::Forward(measure) => (measure, 1.0),
                 InstrumentMeasure::FrozenCarrySpotDelta { spot_bump } => {
-                    let Denomination::Fx { spot, .. } =
-                        r.instrument.denomination()
-                    else {
-                        return Err(
-                            Error::Invalid("spot delta requires an FX snapshot").into()
-                        );
+                    let Denomination::Fx { spot, .. } = r.instrument.denomination() else {
+                        return Err(Error::Invalid("spot delta requires an FX snapshot").into());
                     };
 
                     if !spot_bump.is_finite()
@@ -96,19 +86,11 @@ impl Pricer {
                 let value = row.value * quantity;
                 let standard_error = row.standard_error * quantity.abs();
 
-                if !row.value.is_finite()
-                    || !row.standard_error.is_finite()
-                    || !value.is_finite()
-                    || !standard_error.is_finite()
-                {
+                if !row.value.is_finite() || !row.standard_error.is_finite() || !value.is_finite() || !standard_error.is_finite() {
                     return Err(InstrumentError::Position);
                 }
 
-                Ok(InstrumentRiskEstimate {
-                    request: r.clone(),
-                    per_unit: row,
-                    quote: AmountEstimate { value, standard_error },
-                })
+                Ok(InstrumentRiskEstimate { request: r.clone(), per_unit: row, quote: AmountEstimate { value, standard_error } })
             })
             .collect()
     }

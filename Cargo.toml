@@ -4,6 +4,7 @@ members = [
     "crates/fq-core",   # time, math, market snapshot
     "crates/fq-rates",  # indices, curves, bonds, futures, swaps, swaptions
     "crates/fq-fx",     # currencies, FX forwards/NDFs, vanilla options, vol surfaces
+    "crates/fq-crypto", # crypto spot, linear/inverse contracts, financing, basis, funding
     "crates/fq-commod-core", # contract months, futures curves, basis, seasonal vol, Asian/spread options, Clewlow-Strickland MC
     "crates/fq-gas",    # gas hubs, NYMEX conventions, index/basis swaps, transport, storage, swing
     "crates/fq-power",  # ISO calendars and blocks, power hubs/curves, block swaps, heat-rate options, tolling, shaping, dispatch DP
@@ -20,6 +21,7 @@ members = [
 # (or `maturin develop` in crates/fq-py) still builds them.
 default-members = ["crates/fq-core", "crates/fq-rates", "crates/fq-fx", "crates/fq-commod-core", "crates/fq-gas", "crates/fq-power", "crates/fq-oil", "crates/fq-metals", "crates/fq-ags", "crates/fq-models",
     "crates/fq-gpu",
+    "crates/fq-crypto",
 ]
 
 [workspace.package]
@@ -28,12 +30,13 @@ edition = "2024"
 rust-version = "1.85"
 license = "BSD-3-Clause"
 repository = "https://github.com/tembolo1284/ferrumquant"
-description = "QuantLib-inspired Rust library for pricing and risk across rates, FX, and commodities."
+description = "QuantLib-inspired Rust library for pricing and risk across rates, FX, commodities, and crypto."
 
 [workspace.dependencies]
 fq-core = { path = "crates/fq-core" }
 fq-rates = { path = "crates/fq-rates" }
 fq-fx = { path = "crates/fq-fx" }
+fq-crypto = { path = "crates/fq-crypto" }
 fq-commod-core = { path = "crates/fq-commod-core" }
 fq-gas = { path = "crates/fq-gas" }
 fq-power = { path = "crates/fq-power" }
