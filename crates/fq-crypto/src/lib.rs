@@ -43,10 +43,20 @@ use thiserror::Error;
 pub mod carry;
 pub mod costs;
 pub mod economics;
+pub mod implied;
+pub mod option_market;
+pub mod option_portfolio;
+pub mod options;
+pub mod smile;
 
 pub use carry::{CarryReport, CashAndCarry};
 pub use costs::{ExecutionCosts, StrategyCosts};
 pub use economics::{BasisReport, CarryFactors, FundingRate, FundingRateSource, SpotQuote};
+pub use implied::implied_volatility;
+pub use option_market::{OptionGreeks, OptionMarket, OptionValuation};
+pub use option_portfolio::{OptionPortfolioValue, OptionPosition, value_option_portfolio};
+pub use options::{EuropeanOption, OptionError, OptionSettlement, OptionType};
+pub use smile::VolSmile;
 
 #[derive(Debug, Clone, PartialEq, Error)]
 pub enum CryptoError {

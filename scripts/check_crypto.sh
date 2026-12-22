@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+FQ_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$FQ_ROOT"
+
+cargo fmt --all -- --check
+cargo clippy -p fq-crypto --all-targets --locked -- -D warnings
+cargo test -p fq-crypto --locked
+cargo run -p fq-crypto --example basis_carry --locked
+cargo run -p fq-crypto --example crypto_options --locked
+cargo run -p fq-crypto --example crypto_smile --locked
