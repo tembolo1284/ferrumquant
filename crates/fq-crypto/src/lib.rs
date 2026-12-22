@@ -44,19 +44,27 @@ pub mod carry;
 pub mod costs;
 pub mod economics;
 pub mod implied;
+pub mod market_strip;
+pub mod option_book;
 pub mod option_market;
 pub mod option_portfolio;
 pub mod options;
+pub mod scenario;
 pub mod smile;
+pub mod surface;
 
 pub use carry::{CarryReport, CashAndCarry};
 pub use costs::{ExecutionCosts, StrategyCosts};
 pub use economics::{BasisReport, CarryFactors, FundingRate, FundingRateSource, SpotQuote};
 pub use implied::implied_volatility;
+pub use market_strip::{ForwardQuote, MarketStrip};
+pub use option_book::{SurfaceBookValue, SurfacePosition, value_option_book};
 pub use option_market::{OptionGreeks, OptionMarket, OptionValuation};
 pub use option_portfolio::{OptionPortfolioValue, OptionPosition, value_option_portfolio};
 pub use options::{EuropeanOption, OptionError, OptionSettlement, OptionType};
+pub use scenario::{Scenario, ScenarioResult, run_scenarios};
 pub use smile::VolSmile;
+pub use surface::{SurfaceSlice, VolSurface};
 
 #[derive(Debug, Clone, PartialEq, Error)]
 pub enum CryptoError {

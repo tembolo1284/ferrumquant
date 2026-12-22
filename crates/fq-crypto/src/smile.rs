@@ -3,6 +3,7 @@
 //! slopes in [-DF_quote, 0], to a 1e-10 * DF_quote numerical tolerance.
 //! No wings, calendar interpolation, or calibrated smile dynamics are implied.
 
+use crate::surface::validate_normalized_calls;
 use fq_core::math::black76;
 
 use crate::{EuropeanOption, Money, OptionError, OptionMarket, OptionType, OptionValuation, checked, implied_volatility, positive};
@@ -22,9 +23,7 @@ impl VolSmile {
             return Err(OptionError::Invalid("smile requires at least two ordered strikes"));
         }
         let discount = market.carry().quote_discount();
-        let tolerance = 1e-10 * discount;
         let mut calls = Vec::with_capacity(nodes.len());
-        let mut previous_slope: Option<f64> = None;
         for (i, &(strike, vol)) in nodes.iter().enumerate() {
             positive("smile strike", strike)?;
             if !vol.is_finite() || vol < 0.0 || vol > max_volatility {
@@ -37,15 +36,12 @@ impl VolSmile {
             if price >= discount * market.forward() {
                 return Err(OptionError::Invalid("smile price reaches the finite-IV upper bound"));
             }
-            if i > 0 {
-                let slope = checked("smile call slope", (price - calls[i - 1]) / (strike - nodes[i - 1].0))?;
-                if slope < -discount - tolerance || slope > tolerance || previous_slope.is_some_and(|previous| slope + tolerance < previous) {
-                    return Err(OptionError::Invalid("smile grid violates call-spread or butterfly bounds"));
-                }
-                previous_slope = Some(slope);
-            }
             calls.push(price);
         }
+        let moneyness: Vec<_> = nodes.iter().map(|node| node.0 / market.forward()).collect();
+        let normalized: Vec<_> = calls.iter().map(|price| price / discount / market.forward()).collect();
+        // Include the known zero-strike call boundary in convexity checks.
+        validate_normalized_calls(&moneyness, &normalized)?;
         Ok(Self { market, nodes: nodes.to_vec(), calls, max_volatility })
     }
 
