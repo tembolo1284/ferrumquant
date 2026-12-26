@@ -14,3 +14,4 @@ cargo run -p fq-crypto --example crypto_surface --locked
 cargo run -p fq-crypto --example crypto_scenarios --locked
 cargo run -p fq-crypto --example crypto_financing --locked
 cargo run -p fq-crypto --example crypto_funding --locked
+cargo run -p fq-crypto --example crypto_option_risk --locked
