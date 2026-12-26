@@ -84,6 +84,6 @@ fn book_evaluation_is_repeatable_and_aggregate_overflow_fails() {
     assert_eq!(risk, risk_option_book(&surface, &positions).expect("repeat"));
     assert_eq!(surface, before);
     let large = SurfacePosition::new(positions[0].option().clone(), 2e306).expect("large position");
-    assert!(risk_option_book(&surface, &[large.clone()]).is_ok());
+    assert!(risk_option_book(&surface, std::slice::from_ref(&large)).is_ok());
     assert!(risk_option_book(&surface, &vec![large; 10]).is_err());
 }
