@@ -1,39 +1,51 @@
 # Crypto coverage and remaining depth
 
-Assessment: 2026-12-21. Current code provides a working vanilla analytics core.
-Parity with FerrumQuant's existing rates/FX breadth still needs several major
-workstreams. Passing tests establish specific behavior, not completeness across
-all crypto contracts, venues, or protocols. File count is not a completion metric.
+Assessment: 2026-12-26, coverage after Batch 08. The crate provides a working
+vanilla analytics core for controlled research. Test counts measure specific
+behaviors; they do not establish coverage of every crypto product or venue.
+There is no meaningful single completion percentage for an open-ended universe.
 
 | Area | Working coverage | Remaining depth |
 | --- | --- | --- |
-| Spot | Valuation, explicit currency conversion, cost estimates | Venue fee/currency schedules, broader market-data adapters |
-| Dated futures | Basis/annualization, financing benchmarks, linear/inverse P&L | Full cashflow/variation-margin and settlement conventions, calibrated financing curves |
-| Perpetuals | Linear/inverse P&L, signed funding payments, constant-input carry scenarios | Actual funding schedules/caps, historical and forecast term structures, venue-specific marks |
-| European options | Quote/base payoff, Black-76, IV, delta/gamma/vega | Theta/rho, broader exercise/settlement timing, additional model benchmarks |
-| Volatility | Checked smiles and bounded multi-expiry grids | Bid/ask-aware calibration, smooth skew/term structure, wing policy, dynamic smile risk |
-| Portfolio risk | Quote valuation, multi-expiry books, spot/vol/rate scenarios | Multi-asset/currency aggregation, bucketed risk, P&L explain, margin/collateral analytics |
-| Swaps/exotics | Reusable rates, FX, commodity and GPU numerics | Crypto funding/TRS contracts, Asian/barrier/lookback/digital adapters and product validation |
-| Structured/DeFi | Instrument and payoff building blocks | Package cashflows, protocol-specific economics, liquidity/oracle assumptions and versioned adapters |
+| Spot | Typed assets/pairs, valuation, explicit same-pair conversion, costs | Reference market datasets, venue fee schedules and adapters |
+| Dated futures | Linear/inverse economics, basis/carry, explicit financing benchmarks, anchored forward fits | Variation margin, detailed settlement conventions, futures-forward convexity |
+| Perpetuals | Linear/inverse P&L, discrete funding events and position changes, historical/announced/forecast funding reports | Venue-specific caps/marks and calendars, joint stochastic price/funding valuation |
+| European options | Quote/base payoffs, Black-76, IV, spot/forward Greeks, frozen-IV theta/rho, same-pair books | Settlement lifecycle, additional numerical and market references |
+| Volatility | Checked smiles and bounded multi-expiry interpolation | Smooth quote-aware calibration, explicit wing policy, dynamic smile risk |
+| Financing | Currency-specific simple/continuous curves, borrow/lend benchmarks | Credit/default, utilization, capacity and actual financing availability |
+| Market-input risk | Retained source evidence, freshness policy, anchored fits, refitted spot/forward quote buckets | Quote-anchor buckets, smile recalibration, quote-to-hedge mappings |
+| Portfolio risk | Multi-expiry same-pair valuation, expiry buckets and spot/vol/rate scenarios | Cross-pair/currency aggregation, P&L explain and correlation scenarios |
+| Swaps/exotics | Reusable library and GPU numerical building blocks | Crypto funding/TRS contracts and selected Asian/barrier/lookback/digital products |
+| Structured/DeFi | Contract/payoff foundations | Package cashflows, protocol economics, liquidity/oracle models and versioned adapters |
 
-## Next release gates
+An explicit funding-leg scenario PV is not a complete stochastic perpetual fair
+value. A futures quote used as a forward is an identified proxy. An implied base
+yield is a pricing coordinate rather than an available lending offer.
 
-1. Market calibration: pinned BTC/ETH/SOL datasets; quote cleaning and stale/gap
-   handling; options/forward/financing fits with unit conventions and diagnostics.
-2. Risk/lifecycle depth: theta/rho and buckets, cashflows and reconciliation,
-   collateral/margin calculations with authority in riskrt and evidence in Pauli.
-3. Breadth: selected funding/total-return swaps and crypto exotics, reusing the
-   existing numerics with independent reference values and convergence studies.
-4. Consumption and validation: Python bindings, Dirac/Ferrumdesk adapters,
-   cross-library/venue-reference checks, deterministic replay and integration tests.
+## Remaining release gates
 
-A first core-product release should define a finite product/account universe
-and require reproducible market examples, independent numerical checks, stable
-risk units, model provenance and product-specific integration evidence. Strategy
-quality remains a separate Dirac research gate. Venue capability is a separate
-Pauli/account decision; pricing support alone does not establish execution support.
+1. Market and model validation: reproducible reference datasets and adapters,
+   smooth options calibration, quote-anchor sensitivities, independent numerical
+   comparisons and explicit limitations for each supported product convention.
+2. Lifecycle and account depth: settlement/variation-margin cashflows and
+   collateral/margin analytics, with limits and reservations owned by riskrt and
+   execution/reconciliation evidence owned by Pauli. Pricing does not grant
+   account eligibility or execution authority.
+3. Product breadth: selected funding and total-return swaps, then prioritized
+   crypto exotics with reference values, convergence tests and settlement units.
+4. Consumption: crypto Python bindings, versioned Dirac/Ferrumdesk integration,
+   exact-amount boundary conversions and deterministic cross-project replay.
 
-The core is useful now for synthetic and controlled research. Reaching the
-thoroughness of the existing fixed-income layer is more than one additional
-batch. Smooth calibration, lifecycle/risk depth, and advanced products are
-substantial phases. DeFi and exchange-specific coverage remain ongoing work.
+For a first core release, define a finite spot/dated/perpetual/European product
+universe, required venue conventions and evidence for each of these gates.
+Broader fixed-income-style depth will require these substantial workstreams.
+Protocol and exchange coverage remains versioned, ongoing work.
+
+## Later crypto plus FX strategies
+
+The existing FX crate supplies useful forwards/options building blocks. Common
+price units and explicit currencies are foundations, not a completed bridge.
+Cross-asset strategies still need a shared identity mapping, dated FX conversion
+inputs, reporting-currency risk, depeg/basis scenarios and package-level riskrt
+checks. USD, USDC, USDT and EUR remain distinct throughout. Strategy research
+belongs in Dirac; execution eligibility belongs to the venue/account adapters.
