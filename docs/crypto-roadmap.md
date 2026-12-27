@@ -1,6 +1,6 @@
 # Crypto coverage and remaining depth
 
-Assessment: 2026-12-26, coverage after Batch 08. The crate provides a working
+Assessment: 2026-12-26, coverage after Batch 09. The crate provides a working
 vanilla analytics core for controlled research. Test counts measure specific
 behaviors; they do not establish coverage of every crypto product or venue.
 There is no meaningful single completion percentage for an open-ended universe.
@@ -13,7 +13,7 @@ There is no meaningful single completion percentage for an open-ended universe.
 | European options | Quote/base payoffs, Black-76, IV, spot/forward Greeks, frozen-IV theta/rho, same-pair books | Settlement lifecycle, additional numerical and market references |
 | Volatility | Checked smiles and bounded multi-expiry interpolation | Smooth quote-aware calibration, explicit wing policy, dynamic smile risk |
 | Financing | Currency-specific simple/continuous curves, borrow/lend benchmarks | Credit/default, utilization, capacity and actual financing availability |
-| Market-input risk | Retained source evidence, freshness policy, anchored fits, refitted spot/forward quote buckets | Quote-anchor buckets, smile recalibration, quote-to-hedge mappings |
+| Market-input risk | Retained source evidence, freshness policy, anchored fits, spot/forward quote buckets, zero-rate anchor buckets and parallel revaluation | Smile recalibration, instrument-quote curve risk, quote-to-hedge mappings |
 | Portfolio risk | Multi-expiry same-pair valuation, expiry buckets and spot/vol/rate scenarios | Cross-pair/currency aggregation, P&L explain and correlation scenarios |
 | Swaps/exotics | Reusable library and GPU numerical building blocks | Crypto funding/TRS contracts and selected Asian/barrier/lookback/digital products |
 | Structured/DeFi | Contract/payoff foundations | Package cashflows, protocol economics, liquidity/oracle models and versioned adapters |
@@ -25,7 +25,7 @@ yield is a pricing coordinate rather than an available lending offer.
 ## Remaining release gates
 
 1. Market and model validation: reproducible reference datasets and adapters,
-   smooth options calibration, quote-anchor sensitivities, independent numerical
+   smooth options calibration, instrument-quote curve sensitivities, independent numerical
    comparisons and explicit limitations for each supported product convention.
 2. Lifecycle and account depth: settlement/variation-margin cashflows and
    collateral/margin analytics, with limits and reservations owned by riskrt and
