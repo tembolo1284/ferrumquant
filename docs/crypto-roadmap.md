@@ -1,6 +1,6 @@
 # Crypto coverage and remaining depth
 
-Assessment: 2026-12-27, coverage after Batch 11. The crate provides a working
+Assessment: 2026-12-28, coverage after Batch 12. The crate provides a working
 vanilla analytics core for controlled research. Test counts measure specific
 behaviors; they do not establish coverage of every crypto product or venue.
 There is no meaningful single completion percentage for an open-ended universe.
@@ -11,7 +11,7 @@ There is no meaningful single completion percentage for an open-ended universe.
 | Dated futures | Linear/inverse economics, basis/carry, explicit financing benchmarks, anchored forward fits | Variation margin, detailed settlement conventions, futures-forward convexity |
 | Perpetuals | Linear/inverse P&L, discrete funding events and position changes, historical/announced/forecast funding reports | Venue-specific caps/marks and calendars, joint stochastic price/funding valuation |
 | European options | Quote/base payoffs, Black-76, IV, spot/forward Greeks, frozen-IV theta/rho, same-pair books | Settlement lifecycle, additional numerical and market references |
-| Volatility | Two-sided option IV evidence, checked smiles and bounded multi-expiry interpolation | Smooth quote-aware calibration, explicit wing policy, dynamic smile risk |
+| Volatility | Single-expiry chain diagnostics, checked bid/mid/ask smiles and bounded multi-expiry interpolation | Smooth quote-aware calibration, explicit wing policy, dynamic smile risk |
 | Financing | Currency-specific simple/continuous curves, borrow/lend benchmarks | Credit/default, utilization, capacity and actual financing availability |
 | Market-input risk | Retained source evidence, freshness policy, anchored fits, spot/forward quote buckets, zero-rate anchor buckets and joint input scenarios | Smile recalibration, instrument-quote curve risk, quote-to-hedge mappings |
 | Portfolio risk | Multi-expiry same-pair valuation, expiry buckets, refitted joint input/IV scenarios with quote/native PV changes | Cross-pair/currency aggregation, realized P&L explain and correlation scenarios |
@@ -46,6 +46,7 @@ and joint portfolio revaluation. See `crypto-input-scenarios.md` for the next
 session handoff and the distinction between native and quote PV changes.
 
 Batch 11 adds European premium diagnostics in `crypto-option-quotes.md`.
+Batch 12 adds single-expiry chain checks in `crypto-option-chain.md`.
 Next come smooth smile calibration, explicit wing policies and recalibrated risk
 in separate increments.
 

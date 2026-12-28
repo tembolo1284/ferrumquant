@@ -75,6 +75,40 @@ pub fn calibrate_option_quote(
     zero_bid: ZeroBidPolicy,
     max_volatility: f64,
 ) -> Result<OptionIvReport, OptionError> {
+    let calibration = verified_fit(fit)?;
+    let market = calibration.markets.market(option.expiry_unix_ms())?;
+    let ChainRow { option, observation, lower, upper, bid, mid, ask } = quote_row(&market, fit.window, option, q, zero_bid, max_volatility)?;
+    Ok(OptionIvReport { model_version: 1, calibration, market, option, observation, zero_bid, max_volatility, lower, upper, bid, mid, ask })
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct ChainRow {
+    pub option: EuropeanOption,
+    pub observation: OptionQuote,
+    pub lower: f64,
+    pub upper: f64,
+    pub bid: IvPoint,
+    pub mid: IvPoint,
+    pub ask: IvPoint,
+}
+
+pub(crate) fn verified_fit(fit: &ForwardCalibration) -> Result<ForwardCalibration, OptionError> {
+    let dated: Vec<_> = fit.lines.iter().map(|line| line.observation.clone()).collect();
+    let calibration = fit_forward_snapshot(fit.calibration_id.clone(), fit.window, fit.spot_observation.clone(), &dated, &fit.quote_anchor)?;
+    if calibration != *fit {
+        return Err(OptionError::Invalid("calibration differs from its retained inputs"));
+    }
+    Ok(calibration)
+}
+
+pub(crate) fn quote_row(
+    market: &OptionMarket,
+    window: QuoteWindow,
+    option: &EuropeanOption,
+    q: &OptionQuote,
+    zero_bid: ZeroBidPolicy,
+    max_volatility: f64,
+) -> Result<ChainRow, OptionError> {
     positive("IV search bound", max_volatility)?;
     if q.instrument_id != option.instrument_id() || q.specification_version != option.specification_version() {
         return Err(OptionError::Invalid("option identity or version mismatch"));
@@ -82,7 +116,7 @@ pub fn calibrate_option_quote(
     if q.source_id.is_empty() || q.source_id.len() > 256 || q.source_id.chars().any(|c| c.is_control() || c.is_whitespace()) {
         return Err(OptionError::Invalid("invalid option quote source"));
     }
-    fit.window.validate_times(q.times, Some(option.expiry_unix_ms()))?;
+    window.validate_times(q.times, Some(option.expiry_unix_ms()))?;
     let (bid, ask) = (q.bid.amount(), q.ask.amount());
     if bid < 0.0 || ask <= 0.0 || bid > ask || (bid == 0.0 && zero_bid == ZeroBidPolicy::Reject) {
         return Err(OptionError::Invalid("invalid option bid or ask"));
@@ -91,12 +125,6 @@ pub fn calibrate_option_quote(
     if currency != q.ask.currency() || (currency != option.pair().base() && currency != option.pair().quote()) {
         return Err(OptionError::Invalid("option premium currency mismatch"));
     }
-    let dated: Vec<_> = fit.lines.iter().map(|line| line.observation.clone()).collect();
-    let calibration = fit_forward_snapshot(fit.calibration_id.clone(), fit.window, fit.spot_observation.clone(), &dated, &fit.quote_anchor)?;
-    if calibration != *fit {
-        return Err(OptionError::Invalid("calibration differs from its retained inputs"));
-    }
-    let market = calibration.markets.market(option.expiry_unix_ms())?;
     market.check_option(option)?;
     let multiplier = option.base_units_per_contract();
     let units = match q.unit {
@@ -123,7 +151,7 @@ pub fn calibrate_option_quote(
             return Ok(IvOutcome::AtOrAboveUpper);
         }
         let premium = Money::new(price, option.pair().quote().clone())?;
-        let vol = match implied_volatility(option, &market, &premium, max_volatility) {
+        let vol = match implied_volatility(option, market, &premium, max_volatility) {
             Err(OptionError::Black(BlackError::Solver(SolverError::NotBracketed { .. }))) => return Ok(IvOutcome::SearchLimit),
             result => result?,
         };
@@ -146,18 +174,5 @@ pub fn calibrate_option_quote(
     if bid < ask && !(b.quote_per_contract < m.quote_per_contract && m.quote_per_contract < a.quote_per_contract) {
         return Err(OptionError::Invalid("option premium spread lost precision"));
     }
-    Ok(OptionIvReport {
-        model_version: 1,
-        calibration,
-        market,
-        option: option.clone(),
-        observation: q.clone(),
-        zero_bid,
-        max_volatility,
-        lower,
-        upper,
-        bid: b,
-        mid: m,
-        ask: a,
-    })
+    Ok(ChainRow { option: option.clone(), observation: q.clone(), lower, upper, bid: b, mid: m, ask: a })
 }
