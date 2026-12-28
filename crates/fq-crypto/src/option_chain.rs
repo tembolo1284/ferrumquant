@@ -50,7 +50,7 @@ pub struct OptionChain {
     pub ask: ChainSide,
 }
 
-fn per_base(row: &ChainRow, p: IvPoint) -> Result<f64, OptionError> {
+pub(crate) fn per_base(row: &ChainRow, p: IvPoint) -> Result<f64, OptionError> {
     let value = checked("premium per base", p.quote_per_contract / row.option.base_units_per_contract())?;
     if p.quote_per_contract > 0.0 && value == 0.0 {
         return Err(OptionError::Invalid("chain premium underflow"));

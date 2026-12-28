@@ -63,6 +63,7 @@ pub mod options;
 pub mod quote_anchor_risk;
 pub mod scenario;
 pub mod smile;
+pub mod smooth_smile;
 pub mod surface;
 
 pub use carry::{CarryReport, CashAndCarry};
@@ -88,6 +89,7 @@ pub use options::{EuropeanOption, OptionError, OptionSettlement, OptionType};
 pub use quote_anchor_risk::{AnchorRateBucket, AnchorRateScenario, QuoteAnchorRisk, quote_anchor_risk};
 pub use scenario::{Scenario, ScenarioResult, run_scenarios};
 pub use smile::VolSmile;
+pub use smooth_smile::{SmileBasis, SmileResidual, SmoothSmile, fit_smooth_smile};
 pub use surface::{SurfaceSlice, VolSurface};
 
 #[derive(Debug, Clone, PartialEq, Error)]
