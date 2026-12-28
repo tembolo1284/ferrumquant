@@ -35,6 +35,37 @@ normal-CDF reference with v = 0.20, w = 0.55, d = 0.18 and weights
 The existing linear benchmark gives 6.218563. This fixture checks
 recovery inside the chosen model family. Market validation remains open.
 
-Queries stay within observed strikes. Prices can exist beyond the IV
+Direct queries stay within observed strikes. Prices can exist beyond the IV
 search cap, in which case inversion and valuation can fail. Greeks freeze
-the resolved IV. Wings, calendar calibration and refitted risk remain open.
+the resolved IV. Calendar calibration and refitted risk remain open.
+
+## Optional strike wings
+
+Run `cargo run -p fq-crypto --example crypto_smile_wings --locked`.
+
+`fit.with_wings(WingPolicy::MixtureTo(50.0), WingPolicy::Reject)?` permits
+only the lower wing down to strike 50. Limits are positive, finite, inclusive
+absolute strikes in quote units per base. Each enabled side must strictly
+extend its observed endpoint. Reject is the default on each side. The
+borrowed view leaves the fit and both grid interpolators unchanged.
+
+Record the fit, limits and region with research results. InRange includes
+interpolation and the two observed endpoints. LeftWing and RightWing label
+model extrapolations. Neither adds quotes or residuals. For the example,
+the observed interval is [70, 140]. Extending to [50, 180] gives discounted
+calls of 40.687439 and 1.037379 USD/BTC at the two outer limits.
+
+The same mixture applies on both sides of each join. Each component has
+mean F and a smooth call with strike derivative equal to minus the quote
+discount factor times the probability of finishing above strike. The
+weighted derivative is continuous, nondecreasing and between -DF and zero.
+This gives convexity and the usual discounted call bounds in exact arithmetic.
+Tests include the zero-strike anchor and both joins.
+
+A limit permits a query without guaranteeing numerical resolution. On wings
+reject calls at or outside the intrinsic and upper bounds. A price can
+remain available when the IV cap binds or time value is too small to invert.
+In either case IV and valuation fail. No automatic limit or cap expansion.
+Valuation retains pair, expiry, signed units and native settlement checks.
+See [input scenarios](crypto-input-scenarios.md) for spot retranslation.
+Tail behavior is a model assumption. Market validation remains open.

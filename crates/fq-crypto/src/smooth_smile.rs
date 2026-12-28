@@ -147,27 +147,123 @@ impl SmoothSmile {
 
     /// Discounted call per base unit, inside the closed observed range.
     pub fn call_price(&self, k: f64) -> Result<Money, OptionError> {
-        positive("smooth strike", k)?;
-        let rows = &self.chain.rows;
-        if k < rows[0].option.strike() || k > rows[rows.len() - 1].option.strike() {
-            return Err(OptionError::Invalid("outside smooth smile range"));
-        }
-        let m = &self.chain.market;
-        let p = self.basis.prices(m, OptionType::Call, k)?;
-        Ok(Money::new(checked("smooth call", blend(p, self.weights))?, m.spot().pair().quote().clone())?)
+        self.with_wings(WingPolicy::Reject, WingPolicy::Reject)?.call_price(k)
     }
 
     /// Inversion retains the original chain's IV search cap.
     pub fn volatility(&self, k: f64) -> Result<f64, OptionError> {
-        let price = self.call_price(k)?;
-        let m = &self.chain.market;
-        let call = EuropeanOption::new("smooth:call", 1, m.spot().pair().clone(), OptionType::Call, k, m.carry().expiry_unix_ms(), 1.0)?;
-        implied_volatility(&call, m, &price, self.chain.max_volatility)
+        self.with_wings(WingPolicy::Reject, WingPolicy::Reject)?.volatility(k)
     }
 
     /// Greeks freeze the resolved IV at the requested strike.
     pub fn value(&self, o: &EuropeanOption, contracts: f64) -> Result<OptionValuation, OptionError> {
-        let m = &self.chain.market;
+        self.with_wings(WingPolicy::Reject, WingPolicy::Reject)?.value(o, contracts)
+    }
+
+    /// Closed strike interval of the replayed chain, including both endpoints.
+    pub fn observed_range(&self) -> (f64, f64) {
+        let rows = &self.chain.rows;
+        (rows[0].option.strike(), rows[rows.len() - 1].option.strike())
+    }
+
+    /// Borrow this fit with independent lower and upper strike permissions.
+    /// Each enabled limit must extend strictly beyond its observed endpoint.
+    pub fn with_wings(&self, left: WingPolicy, right: WingPolicy) -> Result<WingedSmile<'_>, OptionError> {
+        let (mut lo, mut hi) = self.observed_range();
+        if let WingPolicy::MixtureTo(k) = left {
+            if positive("left wing limit", k)? >= lo {
+                return Err(OptionError::Invalid("left limit must be below the first strike"));
+            }
+            lo = k;
+        }
+        if let WingPolicy::MixtureTo(k) = right {
+            if positive("right wing limit", k)? <= hi {
+                return Err(OptionError::Invalid("right limit must exceed the last strike"));
+            }
+            hi = k;
+        }
+        Ok(WingedSmile { fit: self, lo, hi })
+    }
+}
+
+/// Policy for one side of a fitted smile. The limit is an inclusive absolute strike.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+pub enum WingPolicy {
+    #[default]
+    Reject,
+    /// Continue the same forward-preserving mixture without refitting.
+    MixtureTo(f64),
+}
+
+/// InRange includes interpolation between observed strikes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StrikeRegion {
+    LeftWing,
+    InRange,
+    RightWing,
+}
+
+/// Bounded view of a single fit. The underlying evidence stays immutable.
+#[derive(Debug, Clone, Copy)]
+pub struct WingedSmile<'a> {
+    fit: &'a SmoothSmile,
+    lo: f64,
+    hi: f64,
+}
+
+impl WingedSmile<'_> {
+    /// Inclusive limits in quote units per base unit.
+    pub fn limits(&self) -> (f64, f64) {
+        (self.lo, self.hi)
+    }
+
+    /// Classify a permitted strike. No clamping or fuzzy boundary.
+    pub fn region(&self, k: f64) -> Result<StrikeRegion, OptionError> {
+        positive("smooth strike", k)?;
+        if k < self.lo || k > self.hi {
+            return Err(OptionError::Invalid("outside smooth smile range"));
+        }
+        let (l, r) = self.fit.observed_range();
+        Ok(if k < l {
+            StrikeRegion::LeftWing
+        } else if k > r {
+            StrikeRegion::RightWing
+        } else {
+            StrikeRegion::InRange
+        })
+    }
+
+    /// Discounted quote per base unit. Reject collapsed wing time value.
+    pub fn call_price(&self, k: f64) -> Result<Money, OptionError> {
+        let region = self.region(k)?;
+        let m = &self.fit.chain.market;
+        let p = self.fit.basis.prices(m, OptionType::Call, k)?;
+        let price = checked("smooth call", blend(p, self.fit.weights))?;
+        if region != StrikeRegion::InRange {
+            let d = m.carry().quote_discount();
+            let upper = positive("wing upper bound", d * m.forward())?;
+            if price <= d * (m.forward() - k).max(0.0) || price >= upper {
+                return Err(OptionError::Invalid("unresolved wing premium"));
+            }
+        }
+        Ok(Money::new(price, m.spot().pair().quote().clone())?)
+    }
+
+    /// Keep the chain cap. A minimum IV at solver precision is unusable on a wing.
+    pub fn volatility(&self, k: f64) -> Result<f64, OptionError> {
+        let price = self.call_price(k)?;
+        let m = &self.fit.chain.market;
+        let call = EuropeanOption::new("smooth:call", 1, m.spot().pair().clone(), OptionType::Call, k, m.carry().expiry_unix_ms(), 1.0)?;
+        let iv = implied_volatility(&call, m, &price, self.fit.chain.max_volatility)?;
+        if self.region(k)? != StrikeRegion::InRange && iv == 0.0 {
+            return Err(OptionError::Invalid("unresolved wing IV"));
+        }
+        Ok(iv)
+    }
+
+    /// Same expiry and pair. Greeks freeze the resolved strike IV.
+    pub fn value(&self, o: &EuropeanOption, contracts: f64) -> Result<OptionValuation, OptionError> {
+        let m = &self.fit.chain.market;
         m.check_option(o)?;
         m.value(o, self.volatility(o.strike())?, contracts)
     }
