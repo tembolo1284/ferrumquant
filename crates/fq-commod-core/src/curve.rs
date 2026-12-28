@@ -6,7 +6,7 @@
 //! constrained-storage (gas) commodity, so the curve is a *lookup* with a
 //! chosen interpolation for months that were not quoted, not a bootstrap.
 //!
-//! Prices are per [`Unit`] of the hub. Bumping is by value: `shifted`,
+//! Prices are per [`crate::Unit`] of the hub. Bumping is by value: `shifted`,
 //! `scaled` and `bumped_month` return new curves, which is what a risk
 //! engine wants for parallel and bucketed deltas.
 

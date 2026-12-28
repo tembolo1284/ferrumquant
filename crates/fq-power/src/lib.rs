@@ -16,7 +16,7 @@
 //!   agreements as strips of spread options with the core pricers.
 //! * [`shape`] turns block forwards into an hourly price series with a
 //!   calibrated intraday profile.
-//! * [`dispatch`] runs a unit-commitment dynamic program for a thermal
+//! * [`dispatch()`] runs a unit-commitment dynamic program for a thermal
 //!   unit with start costs and minimum up/down times against hourly
 //!   prices: the physical-asset view of what [`heat_rate`] prices
 //!   financially.

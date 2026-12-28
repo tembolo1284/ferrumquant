@@ -5,7 +5,7 @@
 //! the spread `P_power - H * P_gas` struck at the variable O&M, and a
 //! strip of them, one per block-month, is the standard way to mark a
 //! plant or a tolling deal before getting into unit-commitment detail
-//! (which [`crate::dispatch`] does).
+//! (which [`crate::dispatch()`] does).
 //!
 //! The spread pricers come from `fq-commod-core` (Bjerksund-Stensland by
 //! default). The gas leg is any `FuturesCurve` in MMBtu, so the same code

@@ -130,7 +130,10 @@ impl QuoteWindow {
         self.as_of_unix_ms
     }
     pub fn validate(self, observation: &PriceObservation) -> Result<(), CryptoError> {
-        let times = observation.times;
+        self.validate_times(observation.times, observation.instrument.expiry_unix_ms())
+    }
+
+    pub(crate) fn validate_times(self, times: ObservationTimes, expiry: Option<u64>) -> Result<(), CryptoError> {
         if times.source_unix_ms > times.received_unix_ms || times.received_unix_ms > self.as_of_unix_ms {
             return Err(CryptoError::Invalid("observation timestamps require source <= received <= snapshot"));
         }
@@ -140,7 +143,7 @@ impl QuoteWindow {
         if self.as_of_unix_ms - times.received_unix_ms > self.max_receive_age_ms {
             return Err(CryptoError::Invalid("observation receive timestamp is stale"));
         }
-        if observation.instrument.expiry_unix_ms().is_some_and(|expiry| expiry <= self.as_of_unix_ms) {
+        if expiry.is_some_and(|expiry| expiry <= self.as_of_unix_ms) {
             return Err(CryptoError::Invalid("observation expiry is not after snapshot"));
         }
         Ok(())
