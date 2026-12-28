@@ -84,45 +84,59 @@ fn solve(rows: &[[f64; 3]]) -> Result<[f64; 3], OptionError> {
 /// Replay the chain and minimize squared midpoint errors divided by
 /// squared floored half-spreads. Each original call and put enters once.
 pub fn fit_smooth_smile(input: &OptionChain, basis: SmileBasis) -> Result<SmoothSmile, OptionError> {
-    positive("core volatility", basis.core_vol)?;
-    positive("wide volatility", basis.wide_vol)?;
-    positive("forward shift", basis.shift)?;
-    positive("spread floor", basis.floor)?;
-    if basis.core_vol >= basis.wide_vol || basis.shift >= 1.0 {
-        return Err(OptionError::Invalid("invalid smile basis"));
-    }
-    let quotes: Vec<_> = input.rows.iter().map(|r| (r.option.clone(), r.observation.clone())).collect();
-    let chain = calibrate_option_chain(&input.calibration, &quotes, input.zero_bid, input.max_volatility)?;
-    if chain != *input || chain.selected.len() < 3 || chain.mid.smile.is_none() {
-        return Err(OptionError::Invalid("need a replayable checked midpoint smile with at least three strikes"));
-    }
-    let mut points = Vec::new();
+    fit_group(&[(input, basis)])?.pop().ok_or(OptionError::Invalid("empty smile fit"))
+}
+
+// Stack the scaled residuals, solve once and keep diagnostics by expiry.
+pub(crate) fn fit_group(inputs: &[(&OptionChain, SmileBasis)]) -> Result<Vec<SmoothSmile>, OptionError> {
     let mut rows = Vec::new();
-    for r in &chain.rows {
-        if !matches!(r.mid.outcome, IvOutcome::Solved { .. }) {
-            return Err(OptionError::Invalid("unusable smile midpoint"));
+    let mut groups = Vec::new();
+    for &(input, basis) in inputs {
+        positive("core volatility", basis.core_vol)?;
+        positive("wide volatility", basis.wide_vol)?;
+        positive("forward shift", basis.shift)?;
+        positive("spread floor", basis.floor)?;
+        if basis.core_vol >= basis.wide_vol || basis.shift >= 1.0 {
+            return Err(OptionError::Invalid("invalid smile basis"));
         }
-        let bid = per_base(r, r.bid)?;
-        let mid = per_base(r, r.mid)?;
-        let ask = per_base(r, r.ask)?;
-        let scale = basis.floor.max(0.5 * (ask - bid));
-        let p = basis.prices(&chain.market, r.option.kind(), r.option.strike())?;
-        rows.push([(p[1] - p[0]) / scale, (p[2] - p[0]) / scale, (mid - p[0]) / scale]);
-        points.push((p, bid, mid, ask, scale));
+        let quotes: Vec<_> = input.rows.iter().map(|r| (r.option.clone(), r.observation.clone())).collect();
+        let chain = calibrate_option_chain(&input.calibration, &quotes, input.zero_bid, input.max_volatility)?;
+        if chain != *input || chain.selected.len() < 3 || chain.mid.smile.is_none() {
+            return Err(OptionError::Invalid("need a replayable checked midpoint smile with at least three strikes"));
+        }
+        let mut points = Vec::new();
+        for r in &chain.rows {
+            if !matches!(r.mid.outcome, IvOutcome::Solved { .. }) {
+                return Err(OptionError::Invalid("unusable smile midpoint"));
+            }
+            let bid = per_base(r, r.bid)?;
+            let mid = per_base(r, r.mid)?;
+            let ask = per_base(r, r.ask)?;
+            let scale = basis.floor.max(0.5 * (ask - bid));
+            let p = basis.prices(&chain.market, r.option.kind(), r.option.strike())?;
+            rows.push([(p[1] - p[0]) / scale, (p[2] - p[0]) / scale, (mid - p[0]) / scale]);
+            points.push((p, bid, mid, ask, scale));
+        }
+        groups.push((chain, basis, points));
     }
     let weights = solve(&rows)?;
-    let mut residuals = Vec::new();
-    let mut loss = 0.0;
-    for (r, (p, bid, mid, ask, scale)) in chain.rows.iter().zip(points) {
-        let fitted = checked("fitted premium", blend(p, weights))?;
-        let error = checked("fit error", fitted - mid)?;
-        let scaled_error = checked("scaled fit error", error / scale)?;
-        loss += scaled_error * scaled_error;
-        let outside = (bid - fitted).max(fitted - ask).max(0.0);
-        residuals.push(SmileResidual { instrument_id: r.option.instrument_id().into(), bid, mid, ask, fitted, error, scaled_error, outside });
-    }
-    let rms = (checked("smile loss", loss)? / rows.len() as f64).sqrt();
-    Ok(SmoothSmile { chain, basis, weights, residuals, rms })
+    groups
+        .into_iter()
+        .map(|(chain, basis, points)| {
+            let mut residuals = Vec::new();
+            let mut loss = 0.0;
+            for (r, (p, bid, mid, ask, scale)) in chain.rows.iter().zip(points) {
+                let fitted = checked("fitted premium", blend(p, weights))?;
+                let error = checked("fit error", fitted - mid)?;
+                let scaled_error = checked("scaled fit error", error / scale)?;
+                loss += scaled_error * scaled_error;
+                let outside = (bid - fitted).max(fitted - ask).max(0.0);
+                residuals.push(SmileResidual { instrument_id: r.option.instrument_id().into(), bid, mid, ask, fitted, error, scaled_error, outside });
+            }
+            let rms = (checked("smile loss", loss)? / chain.rows.len() as f64).sqrt();
+            Ok(SmoothSmile { chain, basis, weights, residuals, rms })
+        })
+        .collect()
 }
 
 impl SmoothSmile {

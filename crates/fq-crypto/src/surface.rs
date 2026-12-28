@@ -8,7 +8,7 @@ use fq_core::math::{black76, shifted_black_implied_vol};
 
 use crate::{EuropeanOption, MarketStrip, Money, OptionError, OptionType, OptionValuation, checked, finite, positive};
 
-const TOLERANCE: f64 = 1e-10;
+pub(crate) const TOLERANCE: f64 = 1e-10;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct SurfaceSlice {

@@ -49,7 +49,42 @@ validity, Dirac retains dataset/model provenance, riskrt enforces exact limits
 and reservations, and Pauli supplies execution/settlement evidence. A usable
 surface does not establish venue/account eligibility or approve an order.
 
-Run `bash scripts/check_crypto.sh` for the crypto tests and all five examples.
+## Calibration from option chains
+
+Run `cargo run -p fq-crypto --example crypto_surface_fit --locked` or
+`bash scripts/check_crypto.sh` for the full crypto checks.
+
+`fit_option_surface` requires at least two increasing expiries with unique
+option IDs, one identical forward calibration and one IV cap. Each chain
+is replayed, including its own zero-bid policy. Supply a basis per expiry
+and at least two strictly increasing positive finite K/F coordinates.
+The caller owns grid resolution. Strike limits apply to represented K=x*F.
+Wings default to Reject on both sides of every expiry.
+
+PerExpiry fits each smile separately. Shared stacks all scaled residuals
+and fits one vector of three nonnegative weights summing to one. Both use
+the existing floored half-spread objective on original premiums. In Shared,
+every quote contributes once and conditioning is checked on the pooled
+system. Rows retain individual RMS, spread misses, policies and evidence.
+Replay a shared result with all its inputs and the same mode.
+
+At each grid point the fit records strike, region, IV and C/(DF*F).
+Calendar gaps are later minus earlier at fixed K/F. A crossing beyond
+1e-10 returns both expiries, coordinate and normalized calls. Neither
+mode repairs crossings or switches modes. Raw and repriced grids pass
+shape checks. Normalized repricing tolerance is 1e-10 and knot IV must
+round trip within 1e-8 times max(1, IV).
+
+Use fit.surface() for books. The returned grid interpolates normalized
+calls linearly. Original smooth smiles can differ between grid nodes.
+Calendar checks cover the grid and its linear interpolation. They do
+not certify the continuous mixture curves between samples. Off-grid IV
+can still exceed the bracket. Greeks freeze IV as before.
+
+Synthetic half-year and one-year forwards are 125 and 100. The half-year
+discount is sqrt(0.8) from log discount interpolation. ATM calls fall
+from 11.656343 to 10.497172 USD/BTC in PerExpiry while normalized calls
+increase by 0.02695715. Market validation remains open.
 
 Reference for calendar and butterfly conditions:
 Gatheral and Jacquier, *Arbitrage-free SVI volatility surfaces*,

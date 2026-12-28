@@ -1,6 +1,6 @@
 # Crypto coverage and remaining depth
 
-Assessment: 2026-12-28, coverage after Batch 14. The crate provides a working
+Assessment: 2026-12-28, coverage after Batch 15. The crate provides a working
 vanilla analytics core for controlled research. Test counts measure specific
 behaviors; they do not establish coverage of every crypto product or venue.
 There is no meaningful single completion percentage for an open-ended universe.
@@ -11,7 +11,7 @@ There is no meaningful single completion percentage for an open-ended universe.
 | Dated futures | Linear/inverse economics, basis/carry, explicit financing benchmarks, anchored forward fits | Variation margin, detailed settlement conventions, futures-forward convexity |
 | Perpetuals | Linear/inverse P&L, discrete funding events and position changes, historical/announced/forecast funding reports | Venue-specific caps/marks and calendars, joint stochastic price/funding valuation |
 | European options | Quote/base payoffs, Black-76, IV, spot/forward Greeks, frozen-IV theta/rho, same-pair books | Settlement lifecycle, additional numerical and market references |
-| Volatility | Single-expiry chain diagnostics, checked bid/mid/ask smiles, smooth mixture fit with optional bounded wings and bounded multi-expiry interpolation | Joint calibration, dynamic smile risk |
+| Volatility | Single-expiry chain diagnostics, checked bid/mid/ask smiles, smooth mixture fit with optional bounded wings and common K/F surface fits with independent or shared weights | Recalibrated smile risk |
 | Financing | Currency-specific simple/continuous curves, borrow/lend benchmarks | Credit/default, utilization, capacity and actual financing availability |
 | Market-input risk | Retained source evidence, freshness policy, anchored fits, spot/forward quote buckets, zero-rate anchor buckets and joint input scenarios | Smile recalibration, instrument-quote curve risk, quote-to-hedge mappings |
 | Portfolio risk | Multi-expiry same-pair valuation, expiry buckets, refitted joint input/IV scenarios with quote/native PV changes | Cross-pair/currency aggregation, realized P&L explain and correlation scenarios |
@@ -25,7 +25,7 @@ yield is a pricing coordinate rather than an available lending offer.
 ## Remaining release gates
 
 1. Market and model validation: reproducible reference datasets and adapters,
-   multi-expiry options calibration, instrument-quote curve sensitivities, independent numerical
+   multi-expiry market validation, instrument-quote curve sensitivities, independent numerical
    comparisons and explicit limitations for each supported product convention.
 2. Lifecycle and account depth: settlement/variation-margin cashflows and
    collateral/margin analytics, with limits and reservations owned by riskrt and
@@ -49,8 +49,8 @@ Batch 11 adds European premium diagnostics in `crypto-option-quotes.md`.
 Batch 12 adds single-expiry chain checks in `crypto-option-chain.md`.
 Batch 13 adds a bounded smooth fit in `crypto-smooth-smile.md`.
 Batch 14 adds independent, opt-in mixture wings in `crypto-smooth-smile.md`.
-Next are multi-expiry calibration at common K/F and recalibrated smile risk
-in separate batches. Market validation remains open.
+Batch 15 adds multi-expiry calibration in `crypto-surface.md`.
+Next is recalibrated smile risk. Market validation remains open.
 
 ## Later crypto plus FX strategies
 
