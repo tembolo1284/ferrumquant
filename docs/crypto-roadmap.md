@@ -1,6 +1,6 @@
 # Crypto coverage and remaining depth
 
-Assessment: 2026-12-26, coverage after Batch 09. The crate provides a working
+Assessment: 2026-12-27, coverage after Batch 10. The crate provides a working
 vanilla analytics core for controlled research. Test counts measure specific
 behaviors; they do not establish coverage of every crypto product or venue.
 There is no meaningful single completion percentage for an open-ended universe.
@@ -13,8 +13,8 @@ There is no meaningful single completion percentage for an open-ended universe.
 | European options | Quote/base payoffs, Black-76, IV, spot/forward Greeks, frozen-IV theta/rho, same-pair books | Settlement lifecycle, additional numerical and market references |
 | Volatility | Checked smiles and bounded multi-expiry interpolation | Smooth quote-aware calibration, explicit wing policy, dynamic smile risk |
 | Financing | Currency-specific simple/continuous curves, borrow/lend benchmarks | Credit/default, utilization, capacity and actual financing availability |
-| Market-input risk | Retained source evidence, freshness policy, anchored fits, spot/forward quote buckets, zero-rate anchor buckets and parallel revaluation | Smile recalibration, instrument-quote curve risk, quote-to-hedge mappings |
-| Portfolio risk | Multi-expiry same-pair valuation, expiry buckets and spot/vol/rate scenarios | Cross-pair/currency aggregation, P&L explain and correlation scenarios |
+| Market-input risk | Retained source evidence, freshness policy, anchored fits, spot/forward quote buckets, zero-rate anchor buckets and joint input scenarios | Smile recalibration, instrument-quote curve risk, quote-to-hedge mappings |
+| Portfolio risk | Multi-expiry same-pair valuation, expiry buckets, refitted joint input/IV scenarios with quote/native PV changes | Cross-pair/currency aggregation, realized P&L explain and correlation scenarios |
 | Swaps/exotics | Reusable library and GPU numerical building blocks | Crypto funding/TRS contracts and selected Asian/barrier/lookback/digital products |
 | Structured/DeFi | Contract/payoff foundations | Package cashflows, protocol economics, liquidity/oracle models and versioned adapters |
 
@@ -40,6 +40,10 @@ For a first core release, define a finite spot/dated/perpetual/European product
 universe, required venue conventions and evidence for each of these gates.
 Broader fixed-income-style depth will require these substantial workstreams.
 Protocol and exchange coverage remains versioned, ongoing work.
+
+Batch 10 closes a bounded market-input research milestone: fit, bucket risk
+and joint portfolio revaluation. See `crypto-input-scenarios.md` for the next
+session handoff and the distinction between native and quote PV changes.
 
 ## Later crypto plus FX strategies
 

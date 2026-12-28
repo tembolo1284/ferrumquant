@@ -18,3 +18,4 @@ cargo run -p fq-crypto --example crypto_option_risk --locked
 cargo run -p fq-crypto --example crypto_market_fit --locked
 cargo run -p fq-crypto --example crypto_quote_risk --locked
 cargo run -p fq-crypto --example crypto_anchor_risk --locked
+cargo run -p fq-crypto --example crypto_input_scenarios --locked

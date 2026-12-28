@@ -20,6 +20,18 @@ impl OptionPosition {
         }
         Ok(Self { option, volatility, signed_contracts })
     }
+
+    pub fn option(&self) -> &EuropeanOption {
+        &self.option
+    }
+
+    pub fn volatility(&self) -> f64 {
+        self.volatility
+    }
+
+    pub fn signed_contracts(&self) -> f64 {
+        self.signed_contracts
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
