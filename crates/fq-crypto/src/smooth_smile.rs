@@ -37,6 +37,17 @@ pub struct SmoothSmile {
 }
 
 impl SmileBasis {
+    pub(crate) fn validate(self) -> Result<(), OptionError> {
+        positive("core volatility", self.core_vol)?;
+        positive("wide volatility", self.wide_vol)?;
+        positive("forward shift", self.shift)?;
+        positive("spread floor", self.floor)?;
+        if self.core_vol >= self.wide_vol || self.shift >= 1.0 {
+            return Err(OptionError::Invalid("invalid smile basis"));
+        }
+        Ok(())
+    }
+
     fn prices(self, m: &OptionMarket, kind: OptionType, k: f64) -> Result<[f64; 3], OptionError> {
         let (f, v, w) = (m.forward(), self.core_vol, self.wide_vol);
         let (lo, hi) = (f * (1.0 - self.shift), f * (1.0 + self.shift));
@@ -92,13 +103,7 @@ pub(crate) fn fit_group(inputs: &[(&OptionChain, SmileBasis)]) -> Result<Vec<Smo
     let mut rows = Vec::new();
     let mut groups = Vec::new();
     for &(input, basis) in inputs {
-        positive("core volatility", basis.core_vol)?;
-        positive("wide volatility", basis.wide_vol)?;
-        positive("forward shift", basis.shift)?;
-        positive("spread floor", basis.floor)?;
-        if basis.core_vol >= basis.wide_vol || basis.shift >= 1.0 {
-            return Err(OptionError::Invalid("invalid smile basis"));
-        }
+        basis.validate()?;
         let quotes: Vec<_> = input.rows.iter().map(|r| (r.option.clone(), r.observation.clone())).collect();
         let chain = calibrate_option_chain(&input.calibration, &quotes, input.zero_bid, input.max_volatility)?;
         if chain != *input || chain.selected.len() < 3 || chain.mid.smile.is_none() {

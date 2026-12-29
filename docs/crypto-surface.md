@@ -51,6 +51,8 @@ surface does not establish venue/account eligibility or approve an order.
 
 ## Calibration from option chains
 
+For opt-in search after calibration, see [basis selection](crypto-surface-basis.md).
+
 Run `cargo run -p fq-crypto --example crypto_surface_fit --locked` or
 `bash scripts/check_crypto.sh` for the full crypto checks.
 

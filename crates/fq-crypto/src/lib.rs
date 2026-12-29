@@ -67,6 +67,7 @@ pub mod scenario;
 pub mod smile;
 pub mod smooth_smile;
 pub mod surface;
+pub mod surface_basis;
 pub mod surface_fit;
 pub mod surface_scenario;
 
@@ -97,6 +98,7 @@ pub use scenario::{Scenario, ScenarioResult, run_scenarios};
 pub use smile::VolSmile;
 pub use smooth_smile::{SmileBasis, SmileResidual, SmoothSmile, StrikeRegion, WingPolicy, WingedSmile, fit_smooth_smile};
 pub use surface::{SurfaceSlice, VolSurface};
+pub use surface_basis::{BasisSelection, BasisTrial, select_surface_basis};
 pub use surface_fit::{ExpiryFit, SurfaceFit, SurfaceFitError, SurfaceInput, SurfaceNode, SurfaceWeights, fit_option_surface};
 pub use surface_scenario::{IsolatedMoveError, SurfaceAttribution, SurfaceLegPnl, SurfaceMove, SurfaceScenario, run_surface_scenario};
 

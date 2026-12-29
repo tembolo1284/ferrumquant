@@ -1,0 +1,77 @@
+//! Explicit finite basis search over a previously checked surface.
+use crate::*;
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct BasisTrial {
+    /// One fixed basis per expiry, in the original order.
+    pub bases: Vec<SmileBasis>,
+    /// Sum of squared scaled errors over all quotes, or the failed check.
+    pub scaled_sse: Result<f64, SurfaceFitError>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct BasisSelection {
+    pub fit: SurfaceFit,
+    pub winner: usize,
+    /// Entry zero is always the unchanged baseline.
+    pub trials: Vec<BasisTrial>,
+}
+
+fn loss(f: &SurfaceFit) -> Result<f64, SurfaceFitError> {
+    let s: f64 = f.rows().iter().flat_map(|r| r.smile.residuals()).map(|r| r.scaled_error.powi(2)).sum();
+    if !s.is_finite() {
+        return Err(OptionError::Invalid("nonfinite pooled loss").into());
+    }
+    Ok(s)
+}
+
+/// Each list adds choices for one expiry. Empty lists freeze that row.
+/// Baseline first, earliest expiry varying fastest. First minimum wins.
+/// The caller must keep every spread floor fixed. At most 4096 trials.
+pub fn select_surface_basis(base: &SurfaceFit, extra: &[&[SmileBasis]]) -> Result<BasisSelection, SurfaceFitError> {
+    let rows = base.rows();
+    if rows.len() != extra.len() {
+        return Err(OptionError::Invalid("one menu per expiry").into());
+    }
+    let mut count = 1;
+    for (r, menu) in rows.iter().zip(extra) {
+        if menu.len() >= 4096 / count {
+            return Err(OptionError::Invalid("basis search exceeds 4096 trials").into());
+        }
+        count *= menu.len() + 1;
+        for &b in *menu {
+            b.validate()?;
+            if b.floor.to_bits() != r.smile.basis().floor.to_bits() {
+                return Err(OptionError::Invalid("spread floor changed").into());
+            }
+        }
+    }
+    let mut inputs: Vec<_> = rows.iter().map(|r| SurfaceInput { chain: r.smile.chain(), basis: r.smile.basis(), left: r.left, right: r.right }).collect();
+    let mut best = loss(base)?;
+    let mut fit = base.clone();
+    let mut winner = 0;
+    let mut trials = Vec::with_capacity(count);
+    for index in 0..count {
+        let mut code = index;
+        for ((input, r), menu) in inputs.iter_mut().zip(rows).zip(extra) {
+            let slot = code % (menu.len() + 1);
+            code /= menu.len() + 1;
+            input.basis = if slot == 0 { r.smile.basis() } else { menu[slot - 1] };
+        }
+        let scaled_sse = if index == 0 {
+            Ok(best)
+        } else {
+            fit_option_surface(&inputs, base.surface().moneyness(), base.mode()).and_then(|candidate| {
+                let score = loss(&candidate)?;
+                if score < best {
+                    best = score;
+                    winner = index;
+                    fit = candidate;
+                }
+                Ok(score)
+            })
+        };
+        trials.push(BasisTrial { bases: inputs.iter().map(|i| i.basis).collect(), scaled_sse });
+    }
+    Ok(BasisSelection { fit, winner, trials })
+}
