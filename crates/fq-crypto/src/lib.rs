@@ -58,6 +58,7 @@ pub mod option_chain;
 pub mod option_market;
 pub mod option_portfolio;
 pub mod option_quote;
+pub mod option_quote_risk;
 pub mod option_risk;
 pub mod options;
 pub mod quote_anchor_risk;
@@ -85,6 +86,7 @@ pub use option_chain::{ChainIssue, ChainSide, OptionChain, ParityBand, calibrate
 pub use option_market::{OptionGreeks, OptionMarket, OptionValuation};
 pub use option_portfolio::{OptionPortfolioValue, OptionPosition, value_option_portfolio};
 pub use option_quote::{ChainRow, IvOutcome, IvPoint, OptionIvReport, OptionQuote, PremiumUnit, ZeroBidPolicy, calibrate_option_quote};
+pub use option_quote_risk::{PremiumBucket, PremiumBump, PremiumDirection, PremiumFit, PremiumRisk, PremiumRiskError, PremiumShock, risk_option_premiums};
 pub use option_risk::{CarryGreeks, OptionRisk};
 pub use options::{EuropeanOption, OptionError, OptionSettlement, OptionType};
 pub use quote_anchor_risk::{AnchorRateBucket, AnchorRateScenario, QuoteAnchorRisk, quote_anchor_risk};
