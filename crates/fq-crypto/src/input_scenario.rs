@@ -112,7 +112,7 @@ fn scale(observation: &PriceObservation, multiplier: f64) -> Result<PriceObserva
     )?)
 }
 
-fn refit(calibration: &ForwardCalibration, scenario: &InputScenario) -> Result<ForwardCalibration, OptionError> {
+pub(crate) fn refit(calibration: &ForwardCalibration, scenario: &InputScenario) -> Result<ForwardCalibration, OptionError> {
     let anchor = &calibration.quote_anchor;
     if scenario.forward_multipliers.len() != calibration.lines.len() || scenario.quote_rate_shifts.len() != anchor.nodes().len() {
         return Err(OptionError::Invalid("input scenario vectors must match forward quotes and anchor nodes exactly"));

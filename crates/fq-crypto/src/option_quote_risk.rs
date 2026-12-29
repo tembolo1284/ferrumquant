@@ -71,31 +71,55 @@ pub struct PremiumRisk {
 }
 
 fn shift(chain: &OptionChain, index: usize, h: f64) -> Result<OptionChain, OptionError> {
+    let mut shifts = vec![0.0; chain.rows.len()];
+    shifts[index] = h;
+    shifted_chain(chain, &chain.calibration, &shifts)
+}
+
+pub(crate) fn shifted_chain(chain: &OptionChain, cal: &ForwardCalibration, shifts: &[f64]) -> Result<OptionChain, OptionError> {
+    if shifts.len() != chain.rows.len() {
+        return Err(OptionError::Invalid("premium shift count"));
+    }
+    let spot = cal.markets.spot().price();
     let mut quotes: Vec<_> = chain.rows.iter().map(|r| (r.option.clone(), r.observation.clone())).collect();
-    let (o, q) = &mut quotes[index];
-    let units = match q.unit {
-        PremiumUnit::PerContract => o.base_units_per_contract(),
-        PremiumUnit::PerBaseUnit => 1.0,
-    };
-    let fx = if q.bid.currency() == o.pair().base() { chain.market.spot().price() } else { 1.0 };
-    let raw = checked("feed premium shift", h * units / fx)?;
-    let move_price = |p: &Money| Money::new(p.amount() + raw, p.currency().clone());
-    q.bid = move_price(&q.bid)?;
-    q.ask = move_price(&q.ask)?;
-    let new = calibrate_option_chain(&chain.calibration, &quotes, chain.zero_bid, chain.max_volatility)?;
+    for ((o, q), &h) in quotes.iter_mut().zip(shifts) {
+        if h == 0.0 {
+            continue;
+        }
+        let units = match q.unit {
+            PremiumUnit::PerContract => o.base_units_per_contract(),
+            PremiumUnit::PerBaseUnit => 1.0,
+        };
+        let fx = if q.bid.currency() == o.pair().base() { spot } else { 1.0 };
+        let raw = checked("feed premium shift", h * units / fx)?;
+        let move_price = |p: &Money| -> Result<Money, OptionError> {
+            let x = p.amount() + raw;
+            if x.to_bits() == p.amount().to_bits() {
+                return Err(OptionError::Invalid("feed move rounded away"));
+            }
+            Ok(Money::new(x, p.currency().clone())?)
+        };
+        q.bid = move_price(&q.bid)?;
+        q.ask = move_price(&q.ask)?;
+    }
+    let new = calibrate_option_chain(cal, &quotes, chain.zero_bid, chain.max_volatility)?;
     // Sorting is by strike and kind, independent of price.
-    let a = &chain.rows[index];
-    let b = &new.rows[index];
-    for (before, after) in [(a.bid, b.bid), (a.mid, b.mid), (a.ask, b.ask)] {
-        let delta = per_base(b, after)? - per_base(a, before)?;
-        if (delta - h).abs() > 1e-8 * h.abs() {
-            return Err(OptionError::Invalid("premium shift lost precision"));
+    for ((a, b), &h) in chain.rows.iter().zip(&new.rows).zip(shifts) {
+        if h == 0.0 {
+            continue;
+        }
+        let fx = if a.observation.bid.currency() == a.option.pair().base() { positive("premium FX ratio", spot / chain.market.spot().price())? } else { 1.0 };
+        for (before, after) in [(a.bid, b.bid), (a.mid, b.mid), (a.ask, b.ask)] {
+            let delta = per_base(b, after)? - checked("rebased premium", per_base(a, before)? * fx)?;
+            if (delta - h).abs() > 1e-8 * h.abs() {
+                return Err(OptionError::Invalid("premium shift lost precision"));
+            }
         }
     }
     Ok(new)
 }
 
-fn change(old: &Money, new: &Money) -> Result<Money, OptionError> {
+pub(crate) fn change(old: &Money, new: &Money) -> Result<Money, OptionError> {
     if old.currency() != new.currency() {
         return Err(OptionError::Invalid("PV currency changed"));
     }

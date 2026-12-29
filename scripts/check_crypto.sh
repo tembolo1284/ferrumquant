@@ -25,3 +25,4 @@ cargo run -p fq-crypto --example crypto_smooth_smile --locked
 cargo run -p fq-crypto --example crypto_smile_wings --locked
 cargo run -p fq-crypto --example crypto_surface_fit --locked
 cargo run -p fq-crypto --example crypto_premium_risk --locked
+cargo run -p fq-crypto --example crypto_surface_scenario --locked
