@@ -114,17 +114,18 @@ def forward(peers):
     return f
 
 
+def normalized(p, basis):
+    x = Q(p["strike_usd"]) / basis
+    q = p["coin_per_base"]
+    bid, ask = Q(q["bid"]), Q(q["ask"])
+    require(0 < bid <= ask and p["right"] in ("C", "P"), "invalid option")
+    shift = 1 - x if p["right"] == "P" else Q(0)
+    return x, bid + shift, ask + shift
+
+
 def evaluate(row, peers, other=None):
     require(len(peers) == 4, "need four retained strikes")
     f = forward(peers)
-
-    def quote(p, basis=f):
-        x = Q(p["strike_usd"]) / basis
-        q = p["coin_per_base"]
-        bid, ask = Q(q["bid"]), Q(q["ask"])
-        require(0 < bid <= ask and p["right"] in ("C", "P"), "invalid option")
-        shift = 1 - x if p["right"] == "P" else Q(0)
-        return x, bid + shift, ask + shift
 
     target = Q(row["strike_usd"]) / f
     extra = {}
@@ -140,9 +141,9 @@ def evaluate(row, peers, other=None):
             (row["cutoff_us"], row["base"], expiry) for p in other), "expiry pair")
         g = forward(other)
         late = row["expiry_ms"] > expiry
-        cross = [quote(p, g) for p in other]
+        cross = [normalized(p, g) for p in other]
         extra = dict(other_forward_usd=str(g), other_expiry_ms=expiry, target_is_later=late)
-    interval, gap = project([quote(p) for p in peers], target, cross, late=late)
+    interval, gap = project([normalized(p, f) for p in peers], target, cross, late=late)
     if other is not None:
         extra["independent_gap"] = None if gap is None else str(gap)
     v = row["valuation"]
@@ -151,7 +152,7 @@ def evaluate(row, peers, other=None):
     out = dict(forward_usd=str(f), model_class=stress["class"], **extra)
     if interval is None:
         return dict(out, relation="infeasible_training")
-    _, bid, ask = quote(row)
+    _, bid, ask = normalized(row, f)
     lo, hi, lc, hc = interval
     shift = 1 - target if row["right"] == "P" else Q(0)
     premium = lo - shift, hi - shift, lc, hc

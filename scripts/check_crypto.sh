@@ -36,3 +36,4 @@ cargo run -p fq-crypto --example crypto_relative_value --locked
 python3 -B scripts/test_option_research.py
 python3 -B scripts/test_option_bounds.py
 python3 -B scripts/test_calendar_bounds.py
+python3 -B scripts/test_quote_robustness.py
