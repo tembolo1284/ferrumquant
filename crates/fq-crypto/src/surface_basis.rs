@@ -13,7 +13,7 @@ pub struct BasisTrial {
 pub struct BasisSelection {
     pub fit: SurfaceFit,
     pub winner: usize,
-    /// Entry zero is always the unchanged baseline.
+    /// Trial zero uses the original seed bases on the current inputs.
     pub trials: Vec<BasisTrial>,
 }
 
@@ -29,7 +29,16 @@ fn loss(f: &SurfaceFit) -> Result<f64, SurfaceFitError> {
 /// Baseline first, earliest expiry varying fastest. First minimum wins.
 /// The caller must keep every spread floor fixed. At most 4096 trials.
 pub fn select_surface_basis(base: &SurfaceFit, extra: &[&[SmileBasis]]) -> Result<BasisSelection, SurfaceFitError> {
+    loss(base)?;
+    search(base, base, extra)
+}
+
+// Keep trial zero and tie order stable across shocks, even if trial zero fails.
+pub(crate) fn search(base: &SurfaceFit, seed: &SurfaceFit, extra: &[&[SmileBasis]]) -> Result<BasisSelection, SurfaceFitError> {
     let rows = base.rows();
+    if rows.len() != seed.rows().len() {
+        return Err(OptionError::Invalid("seed row count").into());
+    }
     if rows.len() != extra.len() {
         return Err(OptionError::Invalid("one menu per expiry").into());
     }
@@ -47,31 +56,35 @@ pub fn select_surface_basis(base: &SurfaceFit, extra: &[&[SmileBasis]]) -> Resul
         }
     }
     let mut inputs: Vec<_> = rows.iter().map(|r| SurfaceInput { chain: r.smile.chain(), basis: r.smile.basis(), left: r.left, right: r.right }).collect();
-    let mut best = loss(base)?;
+    let mut best = f64::INFINITY;
     let mut fit = base.clone();
     let mut winner = 0;
     let mut trials = Vec::with_capacity(count);
     for index in 0..count {
         let mut code = index;
-        for ((input, r), menu) in inputs.iter_mut().zip(rows).zip(extra) {
+        for ((input, r), menu) in inputs.iter_mut().zip(seed.rows()).zip(extra) {
             let slot = code % (menu.len() + 1);
             code /= menu.len() + 1;
             input.basis = if slot == 0 { r.smile.basis() } else { menu[slot - 1] };
         }
-        let scaled_sse = if index == 0 {
-            Ok(best)
+        let candidate = if inputs.iter().zip(rows).all(|(i, r)| i.basis == r.smile.basis()) {
+            Ok(base.clone())
         } else {
-            fit_option_surface(&inputs, base.surface().moneyness(), base.mode()).and_then(|candidate| {
-                let score = loss(&candidate)?;
-                if score < best {
-                    best = score;
-                    winner = index;
-                    fit = candidate;
-                }
-                Ok(score)
-            })
+            fit_option_surface(&inputs, base.surface().moneyness(), base.mode())
         };
+        let scaled_sse = candidate.and_then(|candidate| {
+            let score = loss(&candidate)?;
+            if score < best {
+                best = score;
+                winner = index;
+                fit = candidate;
+            }
+            Ok(score)
+        });
         trials.push(BasisTrial { bases: inputs.iter().map(|i| i.basis).collect(), scaled_sse });
+    }
+    if !best.is_finite() {
+        return Err(OptionError::Invalid("no admissible basis").into());
     }
     Ok(BasisSelection { fit, winner, trials })
 }

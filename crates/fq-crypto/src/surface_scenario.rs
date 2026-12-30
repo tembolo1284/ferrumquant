@@ -145,7 +145,7 @@ fn reprice(fit: &SurfaceFit, p: &[SurfacePosition], moves: &[SurfaceMove]) -> Re
     Ok((new, book))
 }
 
-fn pnl(a: &OptionValuation, b: &OptionValuation, s0: f64, s1: f64) -> Result<SurfaceLegPnl, OptionError> {
+pub(crate) fn pnl(a: &OptionValuation, b: &OptionValuation, s0: f64, s1: f64) -> Result<SurfaceLegPnl, OptionError> {
     let quote_pnl = change(&a.quote_value, &b.quote_value)?;
     let settlement_pnl = change(&a.settlement_value, &b.settlement_value)?;
     let q = quote_pnl.currency();

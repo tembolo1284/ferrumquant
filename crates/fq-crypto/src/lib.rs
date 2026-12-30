@@ -40,6 +40,7 @@ use std::fmt;
 use fq_core::time::{Date, DateError};
 use thiserror::Error;
 
+pub mod basis_risk;
 pub mod carry;
 pub mod costs;
 pub mod economics;
@@ -72,6 +73,7 @@ pub mod surface_basis;
 pub mod surface_fit;
 pub mod surface_scenario;
 
+pub use basis_risk::{BasisBucket, BasisRisk, BasisShock, QuoteDifferences, Repricing};
 pub use carry::{CarryReport, CashAndCarry};
 pub use costs::{ExecutionCosts, StrategyCosts};
 pub use economics::{BasisReport, CarryFactors, FundingRate, FundingRateSource, SpotQuote};

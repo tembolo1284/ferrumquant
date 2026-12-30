@@ -34,10 +34,17 @@ pub struct SurfaceBookValue {
 }
 
 pub fn value_option_book(surface: &VolSurface, positions: &[SurfacePosition]) -> Result<SurfaceBookValue, OptionError> {
+    aggregate(surface, positions.iter().map(|p| surface.value(&p.option, p.signed_contracts)))
+}
+
+pub(crate) fn aggregate(
+    surface: &VolSurface,
+    values: impl ExactSizeIterator<Item = Result<OptionValuation, OptionError>>,
+) -> Result<SurfaceBookValue, OptionError> {
     let (mut pv, mut delta, mut gamma, mut vega) = (0.0, 0.0, 0.0, 0.0);
-    let mut legs = Vec::with_capacity(positions.len());
-    for position in positions {
-        let value = surface.value(&position.option, position.signed_contracts)?;
+    let mut legs = Vec::with_capacity(values.len());
+    for value in values {
+        let value = value?;
         pv = checked("book PV", pv + value.quote_value.amount())?;
         delta += value.quote_spot_greeks.delta;
         gamma += value.quote_spot_greeks.gamma;
