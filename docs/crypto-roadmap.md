@@ -1,6 +1,6 @@
 # Crypto coverage and remaining depth
 
-Assessment: 2026-12-30, coverage after Batch 25. The crate provides a working
+Assessment: 2026-12-30, coverage after Batch 26. The crate provides a working
 vanilla analytics core for controlled research. Test counts measure specific
 behaviors; they do not establish coverage of every crypto product or venue.
 There is no meaningful single completion percentage for an open-ended universe.
@@ -60,6 +60,7 @@ Batch 22 compares frozen IV, weight refits and basis reselection in crypto-basis
 Batch 23 compares held-out premiums across models and training shocks in crypto-relative-value.md.
 Batch 24 exports versioned option research records for Dirac in crypto-option-research.md.
 Batch 25 checks feasible held-out prices across neighbouring spreads in crypto-strike-bounds.md.
+Batch 26 tests calendar ordering at common K/F in crypto-calendar-bounds.md.
 Market validation remains open.
 
 ## Later crypto plus FX strategies
