@@ -66,6 +66,7 @@ pub mod quote_anchor_risk;
 pub mod scenario;
 pub mod smile;
 pub mod smooth_smile;
+pub mod strike_holdout;
 pub mod surface;
 pub mod surface_basis;
 pub mod surface_fit;
@@ -97,6 +98,7 @@ pub use quote_anchor_risk::{AnchorRateBucket, AnchorRateScenario, QuoteAnchorRis
 pub use scenario::{Scenario, ScenarioResult, run_scenarios};
 pub use smile::VolSmile;
 pub use smooth_smile::{SmileBasis, SmileResidual, SmoothSmile, StrikeRegion, WingPolicy, WingedSmile, fit_smooth_smile};
+pub use strike_holdout::{StrikeScore, score_unseen_strike};
 pub use surface::{SurfaceSlice, VolSurface};
 pub use surface_basis::{BasisSelection, BasisTrial, select_surface_basis};
 pub use surface_fit::{ExpiryFit, SurfaceFit, SurfaceFitError, SurfaceInput, SurfaceNode, SurfaceWeights, fit_option_surface};

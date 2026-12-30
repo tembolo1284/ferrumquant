@@ -182,3 +182,62 @@ fn calendar_inversion_stays_rejected() -> Test {
     assert!(matches!(fit(&chains(cut, &v)?, SurfaceWeights::PerExpiry), Err(SurfaceFitError::Calendar { .. })));
     Ok(())
 }
+
+#[path = "../fixtures/strike_holdout.rs"]
+mod holdout;
+use holdout::omit;
+
+#[test]
+fn withheld_fields_cannot_move_the_fit() -> Test {
+    let (cut, mut v) = synthetic()?;
+    v[0].forward = 99.98;
+    v[1].forward = 99.99;
+    v[4].forward = 100.01;
+    v[2].forward = 99.97;
+    let a = omit(cut, &v, 2)?;
+    v[2].forward = 100.02;
+    v[2].coin = v[2].coin.map(|x| x + 0.001);
+    v[2].iv_percent = [60.0; 3];
+    let b = omit(cut, &v, 2)?;
+    assert_abs_diff_eq!(a.forward, 100.0);
+    assert_eq!(a.training, b.training);
+    assert_eq!(a.target.0, b.target.0);
+    let menu = [SmileBasis { core_vol: 0.4, wide_vol: 0.7, shift: 0.08, floor: 0.0001 }];
+    for mode in [SurfaceWeights::PerExpiry, SurfaceWeights::Shared] {
+        let select = |f: &holdout::Fold| select_surface_basis(&fit(&f.training, mode)?, &[&menu, &menu]);
+        let x = select(&a)?;
+        let y = select(&b)?;
+        assert_eq!(x, y);
+        let p = score_unseen_strike(&x.fit, &a.target.0, &a.target.1)?;
+        let q = score_unseen_strike(&y.fit, &b.target.0, &b.target.1)?;
+        assert_eq!(p.prediction, q.prediction);
+        assert_abs_diff_eq!(p.smooth.error - q.smooth.error, 0.001, epsilon = 1e-12);
+    }
+    Ok(())
+}
+
+#[test]
+fn remove_both_rights_only_at_target_expiry() -> Test {
+    let (cut, mut v) = synthetic()?;
+    let mut t = v[2].clone();
+    t.option = EuropeanOption::new("opposite", 1, t.option.pair().clone(), OptionType::Put, 100.0, t.option.expiry_unix_ms(), 1.0)?
+        .with_settlement(OptionSettlement::Base);
+    v.push(t);
+    let a = omit(cut, &v, 2)?;
+    assert_eq!(a.training, omit(cut, &v, 10)?.training);
+    assert_eq!((a.training[0].rows.len(), a.training[1].rows.len()), (4, 5));
+    Ok(())
+}
+
+#[test]
+fn target_clock_checked_before_truncation() -> Test {
+    let (cut, mut v) = synthetic()?;
+    v[2].received_us = Some(cut + 1);
+    assert!(omit(cut, &v, 2).is_err());
+    v[2].received_us = Some(cut);
+    v[2].source_us = cut - AGE - 1;
+    assert!(omit(cut, &v, 2).is_err());
+    v[2].source_us += 1;
+    omit(cut, &v, 2)?;
+    Ok(())
+}

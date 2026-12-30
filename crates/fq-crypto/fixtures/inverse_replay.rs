@@ -40,6 +40,29 @@ pub fn parse(s: &str) -> Result<(u64, InverseTick), Error> {
     ))
 }
 
+pub fn upper_median(mut fs: Vec<f64>) -> Result<f64, Error> {
+    fs.sort_by(f64::total_cmp);
+    fs.get(fs.len() / 2).copied().ok_or("empty forward sample".into())
+}
+
+pub fn normalized(r: &InverseTick, f: f64, pair: &AssetPair) -> Result<(EuropeanOption, OptionQuote), Error> {
+    let base = pair.base();
+    let end = r.option.expiry_unix_ms();
+    let id = format!("norm-{}", r.option.instrument_id());
+    let o = EuropeanOption::new(&id, 1, pair.clone(), r.option.kind(), r.option.strike() / f, end, 1.0)?.with_settlement(OptionSettlement::Base);
+    let times = ObservationTimes { source_unix_ms: r.source_us / 1000, received_unix_ms: r.received_us.ok_or("receipt")? / 1000 };
+    let q = OptionQuote {
+        instrument_id: id,
+        specification_version: 1,
+        source_id: "inverse-v1".into(),
+        times,
+        unit: PremiumUnit::PerBaseUnit,
+        bid: Money::new(r.coin[0], base.clone())?,
+        ask: Money::new(r.coin[2], base.clone())?,
+    };
+    Ok((o, q))
+}
+
 // Research coordinates only. Unit spot, forward and discount, strike K/F.
 // No measured index level or USD discount curve is inferred.
 pub fn chains(cut: u64, rows: &[InverseTick]) -> Result<Vec<OptionChain>, Error> {
@@ -69,28 +92,14 @@ pub fn chains(cut: u64, rows: &[InverseTick]) -> Result<Vec<OptionChain>, Error>
     let curve = FinancingCurve::new("unit", pair.quote().clone(), now, RateConvention::Simple, nodes)?;
     let cal = fit_forward_snapshot("normalized", QuoteWindow::new(now, AGE / 1000, AGE / 1000), unit("s", QuoteInstrument::Spot)?, &dates, &curve)?;
     let mut out = Vec::new();
-    for (end, g) in groups {
-        let mut fs: Vec<_> = g.iter().map(|r| r.forward).collect();
-        fs.sort_by(f64::total_cmp);
-        let f = fs[fs.len() / 2];
+    for g in groups.into_values() {
+        let f = upper_median(g.iter().map(|r| r.forward).collect())?;
         let mut quotes = Vec::new();
         for r in g {
             if (r.forward / f - 1.0).abs() > 0.001 {
                 return Err("forward dispersion above 10bp".into());
             }
-            let id = format!("norm-{}", r.option.instrument_id());
-            let o = EuropeanOption::new(&id, 1, pair.clone(), r.option.kind(), r.option.strike() / f, end, 1.0)?.with_settlement(OptionSettlement::Base);
-            let times = ObservationTimes { source_unix_ms: r.source_us / 1000, received_unix_ms: r.received_us.ok_or("receipt")? / 1000 };
-            let q = OptionQuote {
-                instrument_id: id,
-                specification_version: 1,
-                source_id: "inverse-v1".into(),
-                times,
-                unit: PremiumUnit::PerBaseUnit,
-                bid: Money::new(r.coin[0], base.clone())?,
-                ask: Money::new(r.coin[2], base.clone())?,
-            };
-            quotes.push((o, q));
+            quotes.push(normalized(r, f, &pair)?);
         }
         out.push(calibrate_option_chain(&cal, &quotes, ZeroBidPolicy::Reject, 5.0)?);
     }

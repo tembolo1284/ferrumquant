@@ -1,6 +1,6 @@
 # Crypto coverage and remaining depth
 
-Assessment: 2026-12-29, coverage after Batch 19. The crate provides a working
+Assessment: 2026-12-29, coverage after Batch 20. The crate provides a working
 vanilla analytics core for controlled research. Test counts measure specific
 behaviors; they do not establish coverage of every crypto product or venue.
 There is no meaningful single completion percentage for an open-ended universe.
@@ -53,7 +53,8 @@ Batch 15 adds multi-expiry calibration in `crypto-surface.md`.
 Batch 16 adds recalibrated option premium risk in crypto-premium-risk.md.
 Batch 17 adds joint recalibration in crypto-surface-scenarios.md.
 Batch 18 adds inverse IV comparisons and normalized replay in crypto-inverse-replay.md.
-Batch 19 adds opt-in finite basis selection in crypto-surface-basis.md. Market validation remains open.
+Batch 19 adds opt-in finite basis selection in crypto-surface-basis.md.
+Batch 20 tests omitted strikes in crypto-strike-holdout.md. Market validation remains open.
 
 ## Later crypto plus FX strategies
 

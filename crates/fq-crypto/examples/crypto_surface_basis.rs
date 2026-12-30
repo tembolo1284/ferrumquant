@@ -6,17 +6,9 @@ mod demo;
 pub mod history;
 use history::Error;
 
-fn menu() -> Vec<SmileBasis> {
-    let mut out = Vec::new();
-    for core_vol in [0.25, 0.40, 0.50, 0.60] {
-        for wide_vol in [0.70, 0.95, 1.30] {
-            for shift in [0.025, 0.075, 0.15] {
-                out.push(SmileBasis { core_vol, wide_vol, shift, floor: 0.0001 });
-            }
-        }
-    }
-    out
-}
+#[path = "../fixtures/basis_menu.rs"]
+mod choices;
+use choices::menu;
 
 fn report(key: &str, tag: &str, f: &SurfaceFit) {
     for r in f.rows() {
