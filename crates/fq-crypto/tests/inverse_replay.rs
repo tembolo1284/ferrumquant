@@ -241,3 +241,64 @@ fn target_clock_checked_before_truncation() -> Test {
     omit(cut, &v, 2)?;
     Ok(())
 }
+
+fn prior_pair() -> Result<(SurfaceFit, SurfaceFit), Error> {
+    let (cut, mut v) = synthetic()?;
+    let old = fit(&omit(cut, &v, 2)?.training, SurfaceWeights::PerExpiry)?;
+    v[1].coin = v[1].coin.map(|x| x + 0.0001);
+    let now = fit(&omit(cut + 5_000_000, &v, 2)?.training, SurfaceWeights::PerExpiry)?;
+    Ok((old, now))
+}
+
+#[test]
+fn prior_basis_uses_current_inputs() -> Test {
+    let (old, now) = prior_pair()?;
+    assert_eq!(refit_prior_basis(&now, &old)?, now);
+    let menu = [SmileBasis { core_vol: 0.4, wide_vol: 0.7, shift: 0.08, floor: 0.0001 }];
+    let chosen = select_surface_basis(&old, &[&menu, &menu])?;
+    assert_ne!(chosen.winner, 0);
+    let got = refit_prior_basis(&now, &chosen.fit)?;
+    let inputs: Vec<_> = now.rows().iter().zip(&chosen.trials[chosen.winner].bases).map(|(r, b)| SurfaceInput::new(r.smile.chain(), *b)).collect();
+    assert_eq!(got, fit_option_surface(&inputs, now.surface().moneyness(), now.mode())?);
+    assert_ne!(got.rows()[0].smile.weights().map(f64::to_bits), chosen.fit.rows()[0].smile.weights().map(f64::to_bits));
+    Ok(())
+}
+
+#[test]
+fn prior_basis_requires_strict_time_order() -> Test {
+    let (old, now) = prior_pair()?;
+    assert!(refit_prior_basis(&old, &old).is_err());
+    assert!(refit_prior_basis(&old, &now).is_err());
+    Ok(())
+}
+
+#[test]
+fn prior_basis_rejects_mode_or_floor_change() -> Test {
+    let (old, now) = prior_pair()?;
+    let mut i: Vec<_> = now.rows().iter().map(|r| SurfaceInput::new(r.smile.chain(), r.smile.basis())).collect();
+    let grid = now.surface().moneyness();
+    let shared = fit_option_surface(&i, grid, SurfaceWeights::Shared)?;
+    assert!(refit_prior_basis(&shared, &old).is_err());
+    i[0].basis.floor *= 2.0;
+    assert!(refit_prior_basis(&fit_option_surface(&i, grid, now.mode())?, &old).is_err());
+    Ok(())
+}
+
+#[test]
+fn prior_basis_checks_currency_and_expiry() -> Test {
+    let (cut, v) = synthetic()?;
+    let base = fit(&chains(cut, &v)?, SurfaceWeights::Shared)?;
+    for shift in [0, 86_400_000] {
+        let mut sample = v.clone();
+        for t in &mut sample {
+            let o = &t.option;
+            let asset = if shift == 0 { "ETH" } else { "BTC" };
+            let pair = AssetPair::new(Asset::new(asset)?, Asset::new("USD")?)?;
+            t.option =
+                EuropeanOption::new(o.instrument_id(), 1, pair, o.kind(), o.strike(), o.expiry_unix_ms() + shift, 1.0)?.with_settlement(OptionSettlement::Base);
+        }
+        let now = fit(&chains(cut + 1000, &sample)?, base.mode())?;
+        assert!(refit_prior_basis(&now, &base).is_err());
+    }
+    Ok(())
+}

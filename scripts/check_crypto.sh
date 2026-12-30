@@ -27,6 +27,7 @@ cargo run -p fq-crypto --example crypto_surface_fit --locked
 cargo run -p fq-crypto --example crypto_premium_risk --locked
 cargo run -p fq-crypto --example crypto_surface_scenario --locked
 python3 scripts/select_inverse_sample.py --check
+python3 scripts/test_inverse_panel.py
 cargo run -p fq-crypto --example crypto_inverse_replay --locked
 cargo run -p fq-crypto --example crypto_surface_basis --locked
 cargo run -p fq-crypto --example crypto_strike_holdout --locked

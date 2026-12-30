@@ -100,7 +100,7 @@ pub use smile::VolSmile;
 pub use smooth_smile::{SmileBasis, SmileResidual, SmoothSmile, StrikeRegion, WingPolicy, WingedSmile, fit_smooth_smile};
 pub use strike_holdout::{StrikeScore, score_unseen_strike};
 pub use surface::{SurfaceSlice, VolSurface};
-pub use surface_basis::{BasisSelection, BasisTrial, select_surface_basis};
+pub use surface_basis::{BasisSelection, BasisTrial, refit_prior_basis, select_surface_basis};
 pub use surface_fit::{ExpiryFit, SurfaceFit, SurfaceFitError, SurfaceInput, SurfaceNode, SurfaceWeights, fit_option_surface};
 pub use surface_scenario::{IsolatedMoveError, SurfaceAttribution, SurfaceLegPnl, SurfaceMove, SurfaceScenario, run_surface_scenario};
 

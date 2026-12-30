@@ -75,3 +75,26 @@ pub fn select_surface_basis(base: &SurfaceFit, extra: &[&[SmileBasis]]) -> Resul
     }
     Ok(BasisSelection { fit, winner, trials })
 }
+
+/// Reuse only the earlier mixture bases. Refit weights and repeat all
+/// surface checks using the current evidence, grid and wing permissions.
+pub fn refit_prior_basis(current: &SurfaceFit, prior: &SurfaceFit) -> Result<SurfaceFit, SurfaceFitError> {
+    if current.mode() != prior.mode() || current.rows().len() != prior.rows().len() {
+        return Err(OptionError::Invalid("prior basis mode or expiry count").into());
+    }
+    let mut inputs = Vec::new();
+    for (now, old) in current.rows().iter().zip(prior.rows()) {
+        let chain = now.smile.chain();
+        let past = old.smile.chain();
+        let basis = old.smile.basis();
+        if chain.calibration.window.as_of_unix_ms() <= past.calibration.window.as_of_unix_ms()
+            || chain.market.spot().pair() != past.market.spot().pair()
+            || chain.market.carry().expiry_unix_ms() != past.market.carry().expiry_unix_ms()
+            || now.smile.basis().floor.to_bits() != basis.floor.to_bits()
+        {
+            return Err(OptionError::Invalid("incompatible prior basis").into());
+        }
+        inputs.push(SurfaceInput { chain, basis, left: now.left, right: now.right });
+    }
+    fit_option_surface(&inputs, current.surface().moneyness(), current.mode())
+}

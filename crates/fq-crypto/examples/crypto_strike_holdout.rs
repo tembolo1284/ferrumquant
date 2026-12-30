@@ -10,7 +10,7 @@ mod demo;
 mod holdout;
 use data::Error;
 
-fn evaluate(f: &holdout::Fold, mode: SurfaceWeights) -> Result<String, Error> {
+fn evaluate(f: &holdout::Fold, mode: SurfaceWeights, prior: Option<&SurfaceFit>) -> Result<(String, SurfaceFit), Error> {
     let base = data::fit(&f.training, mode)?;
     let menu = choices::menu();
     let search = select_surface_basis(&base, &[&menu, &menu])?;
@@ -19,7 +19,7 @@ fn evaluate(f: &holdout::Fold, mode: SurfaceWeights) -> Result<String, Error> {
     let b = score_unseen_strike(&search.fit, o, q)?;
     let rejected = search.trials.iter().filter(|t| t.scaled_sse.is_err()).count();
     let pair = |s: &SmileResidual| format!("{} {} {}", s.fitted, s.scaled_error, u8::from(s.outside == 0.0));
-    Ok(format!(
+    let mut line = format!(
         "{} {} {} {} {} {} {} {} {} {} {}",
         f.forward,
         o.strike(),
@@ -32,7 +32,18 @@ fn evaluate(f: &holdout::Fold, mode: SurfaceWeights) -> Result<String, Error> {
         search.trials.len(),
         rejected,
         b.prediction.volatility
-    ))
+    );
+    if let Some(old) = prior {
+        let reuse = || -> Result<StrikeScore, Error> {
+            let lag = refit_prior_basis(&base, old)?;
+            Ok(score_unseen_strike(&lag, o, q)?)
+        };
+        match reuse() {
+            Ok(s) => line.push_str(&format!(" lag {}", pair(&s.smooth))),
+            Err(e) => line.push_str(&format!(" lag-reject {e}")),
+        }
+    }
+    Ok((line, search.fit))
 }
 
 fn main() -> Result<(), Error> {
@@ -54,7 +65,12 @@ fn main() -> Result<(), Error> {
         let (cut, t) = data::parse(line)?;
         groups.entry((cut, t.option.pair().base().clone())).or_default().push(t);
     }
-    if groups.len() != 4 {
+    let panel = std::env::args().nth(2).as_deref() == Some("--panel");
+    if panel && !(1..=128).contains(&groups.len()) {
+        return Err("need 1 to 128 panel groups".into());
+    }
+    let mut history = BTreeMap::<String, (u64, SurfaceFit)>::new();
+    if !panel && groups.len() != 4 {
         return Err("expected four snapshots".into());
     }
     for ((cut, asset), mut ticks) in groups {
@@ -76,12 +92,19 @@ fn main() -> Result<(), Error> {
             let fold = holdout::omit(cut, &ticks, j);
             for mode in [SurfaceWeights::PerExpiry, SurfaceWeights::Shared] {
                 let key = format!("{cut} {asset} {id} {mode:?}");
+                let tag = format!("{id} {mode:?}");
+                let prior = history.get(&tag).filter(|(t, _)| cut - *t == 5_000_000).map(|(_, f)| f);
                 let result = match &fold {
-                    Ok(f) => evaluate(f, mode),
+                    Ok(f) => evaluate(f, mode, prior),
                     Err(e) => Err(e.to_string().into()),
                 };
                 match result {
-                    Ok(line) => println!("score {key} {line}"),
+                    Ok((line, fit)) => {
+                        println!("score {key} {line}");
+                        if panel {
+                            history.insert(tag, (cut, fit));
+                        }
+                    }
                     Err(e) => println!("reject {key} {e}"),
                 }
             }

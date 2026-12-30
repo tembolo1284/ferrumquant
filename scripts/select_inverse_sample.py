@@ -34,49 +34,54 @@ def select(raw):
         if first is None or not first<=cut<last:
             counts["uncovered_cut"]+=1
             continue
-        pool=collections.defaultdict(list)
-        for name,r in bucket.items():
-            asset,term,k,kind=name.split("-")
-            if r["underlying_index"] not in (asset+"-"+term,"SYN."+asset+"-"+term):
-                counts["other_index"]+=1
-                continue
-            ts=int(r["timestamp"])
-            recv=int(r["local_timestamp"])
-            if ts>recv or cut-ts>10_000_000:
-                counts["clock"]+=1
-                continue
-            try:
-                f,b,m,a,bi,mi,ai,bs,az=[float(r[key]) for key in
-                    "underlying_price bid_price mark_price ask_price bid_iv mark_iv ask_iv bid_amount ask_amount".split()]
-                if not all(math.isfinite(x) and x>0 for x in (f,b,m,a,bi,mi,ai,bs,az)):
-                    raise ValueError()
-            except (ValueError,TypeError):
-                counts["missing_or_invalid"]+=1
-                continue
-            if b>a:
-                counts["crossed"]+=1
-                continue
-            end=int(r["expiration"])
-            if end!={"26JAN24":1706256000000000,"29MAR24":1711699200000000}[term] or float(r["strike_price"])!=int(k) or r["type"]!={"P":"put","C":"call"}[kind]:
-                raise ValueError("contract mismatch")
-            x=int(k)/f
-            if (kind=="P")!=(x<1):
-                counts["other_side"]+=1
-                continue
-            row=[cut,name,ts,recv,end//1000,k,f,b,m,a,bi,mi,ai]
-            pool[asset,term].append((x,name,row))
-            counts["eligible"]+=1
-        for asset in ["BTC","ETH"]:
-            chosen=[]
-            for term in ["26JAN24","29MAR24"]:
-                for target in [0.85,0.925,1.0,1.075,1.15]:
-                    nearby=[v for v in pool[asset,term] if abs(v[0]-target)<=0.035]
-                    if nearby:
-                        chosen.append(min(nearby,key=lambda v:(abs(v[0]-target),v[1]))[2])
-            counts[asset+"_"+str(cut)]=len(chosen)
-            if len(chosen)==10:
-                result.extend(chosen)
+        result.extend(choose(cut,bucket,counts))
     return counts,"".join(" ".join(map(str,r))+"\n" for r in result)
+
+def choose(cut,bucket,counts):
+    result=[]
+    pool=collections.defaultdict(list)
+    for name,r in bucket.items():
+        asset,term,k,kind=name.split("-")
+        if r["underlying_index"] not in (asset+"-"+term,"SYN."+asset+"-"+term):
+            counts["other_index"]+=1
+            continue
+        ts=int(r["timestamp"])
+        recv=int(r["local_timestamp"])
+        if ts>recv or cut-ts>10_000_000:
+            counts["clock"]+=1
+            continue
+        try:
+            f,b,m,a,bi,mi,ai,bs,az=[float(r[key]) for key in
+                "underlying_price bid_price mark_price ask_price bid_iv mark_iv ask_iv bid_amount ask_amount".split()]
+            if not all(math.isfinite(x) and x>0 for x in (f,b,m,a,bi,mi,ai,bs,az)):
+                raise ValueError()
+        except (ValueError,TypeError):
+            counts["missing_or_invalid"]+=1
+            continue
+        if b>a:
+            counts["crossed"]+=1
+            continue
+        end=int(r["expiration"])
+        if end!={"26JAN24":1706256000000000,"29MAR24":1711699200000000}[term] or float(r["strike_price"])!=int(k) or r["type"]!={"P":"put","C":"call"}[kind]:
+            raise ValueError("contract mismatch")
+        x=int(k)/f
+        if (kind=="P")!=(x<1):
+            counts["other_side"]+=1
+            continue
+        row=[cut,name,ts,recv,end//1000,k,f,b,m,a,bi,mi,ai]
+        pool[asset,term].append((x,name,row))
+        counts["eligible"]+=1
+    for asset in ["BTC","ETH"]:
+        chosen=[]
+        for term in ["26JAN24","29MAR24"]:
+            for target in [0.85,0.925,1.0,1.075,1.15]:
+                nearby=[v for v in pool[asset,term] if abs(v[0]-target)<=0.035]
+                if nearby:
+                    chosen.append(min(nearby,key=lambda v:(abs(v[0]-target),v[1]))[2])
+        counts[asset+"_"+str(cut)]=len(chosen)
+        if len(chosen)==10:
+            result.extend(chosen)
+    return result
 
 def self_test():
     t=1704067205000000
