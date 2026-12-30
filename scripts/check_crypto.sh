@@ -33,3 +33,4 @@ cargo run -p fq-crypto --example crypto_surface_basis --locked
 cargo run -p fq-crypto --example crypto_strike_holdout --locked
 cargo run -p fq-crypto --example crypto_basis_risk --locked
 cargo run -p fq-crypto --example crypto_relative_value --locked
+python3 -B scripts/test_option_research.py
