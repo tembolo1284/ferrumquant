@@ -64,6 +64,7 @@ pub mod option_quote_risk;
 pub mod option_risk;
 pub mod options;
 pub mod quote_anchor_risk;
+pub mod relative_value;
 pub mod scenario;
 pub mod smile;
 pub mod smooth_smile;
@@ -97,6 +98,7 @@ pub use option_quote_risk::{PremiumBucket, PremiumBump, PremiumDirection, Premiu
 pub use option_risk::{CarryGreeks, OptionRisk};
 pub use options::{EuropeanOption, OptionError, OptionSettlement, OptionType};
 pub use quote_anchor_risk::{AnchorRateBucket, AnchorRateScenario, QuoteAnchorRisk, quote_anchor_risk};
+pub use relative_value::{RelativeBand, RelativeClass, RelativeError, RelativeMark, RelativeShock, RelativeValue, RelativeView, strike_relative_value};
 pub use scenario::{Scenario, ScenarioResult, run_scenarios};
 pub use smile::VolSmile;
 pub use smooth_smile::{SmileBasis, SmileResidual, SmoothSmile, StrikeRegion, WingPolicy, WingedSmile, fit_smooth_smile};

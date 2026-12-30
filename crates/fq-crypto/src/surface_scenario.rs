@@ -137,12 +137,16 @@ fn chains(fit: &SurfaceFit, moves: &[SurfaceMove]) -> Result<Vec<OptionChain>, O
 }
 
 fn reprice(fit: &SurfaceFit, p: &[SurfacePosition], moves: &[SurfaceMove]) -> Result<(SurfaceFit, SurfaceBookValue), SurfaceFitError> {
+    let new = refit(fit, moves)?;
+    let book = value_option_book(new.surface(), p)?;
+    Ok((new, book))
+}
+
+pub(crate) fn refit(fit: &SurfaceFit, moves: &[SurfaceMove]) -> Result<SurfaceFit, SurfaceFitError> {
     let rebuilt = chains(fit, moves)?;
     let inputs: Vec<_> =
         fit.rows().iter().zip(&rebuilt).map(|(r, chain)| SurfaceInput { chain, basis: r.smile.basis(), left: r.left, right: r.right }).collect();
-    let new = fit_option_surface(&inputs, fit.surface().moneyness(), fit.mode())?;
-    let book = value_option_book(new.surface(), p)?;
-    Ok((new, book))
+    fit_option_surface(&inputs, fit.surface().moneyness(), fit.mode())
 }
 
 pub(crate) fn pnl(a: &OptionValuation, b: &OptionValuation, s0: f64, s1: f64) -> Result<SurfaceLegPnl, OptionError> {

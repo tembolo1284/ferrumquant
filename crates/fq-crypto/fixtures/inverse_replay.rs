@@ -107,9 +107,13 @@ pub fn chains(cut: u64, rows: &[InverseTick]) -> Result<Vec<OptionChain>, Error>
 }
 
 pub fn fit(rows: &[OptionChain], mode: SurfaceWeights) -> Result<SurfaceFit, SurfaceFitError> {
+    fit_option_surface(&training(rows), &GRID, mode)
+}
+
+pub const GRID: [f64; 3] = [0.95, 1.0, 1.05];
+pub fn training(rows: &[OptionChain]) -> Vec<SurfaceInput<'_>> {
     let basis = SmileBasis { core_vol: 0.25, wide_vol: 0.90, shift: 0.12, floor: 0.0001 };
-    let inputs: Vec<_> = rows.iter().map(|c| SurfaceInput::new(c, basis)).collect();
-    fit_option_surface(&inputs, &[0.95, 1.0, 1.05], mode)
+    rows.iter().map(|c| SurfaceInput::new(c, basis)).collect()
 }
 
 pub fn probe(f: &SurfaceFit) -> Result<(String, f64), Error> {
