@@ -9,6 +9,7 @@ cargo clippy -p fq-crypto --all-targets --locked -- -D warnings
 cargo test -p fq-crypto --locked
 cargo run -p fq-crypto --example basis_carry --locked
 cargo run -p fq-crypto --example crypto_options --locked
+cargo run -p fq-crypto --example crypto_settlement --locked
 cargo run -p fq-crypto --example crypto_smile --locked
 cargo run -p fq-crypto --example crypto_surface --locked
 cargo run -p fq-crypto --example crypto_scenarios --locked
