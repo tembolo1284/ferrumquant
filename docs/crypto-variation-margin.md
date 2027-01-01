@@ -29,3 +29,30 @@ admission belong to riskrt. Execution and reconciliation belong to Pauli.
 Run `cargo run -p fq-crypto --example crypto_variation_margin --locked`.
 The synthetic linear short owes 25,000 USD before receiving 45,000 USD.
 Its 20,000 USD net alone hides the interim cash requirement.
+
+## Changing positions
+
+Use position_margin with a settled opening balance in signed integer lots,
+a positive number of contracts per lot and all fills through the last mark.
+The position may start flat. Lot counts have magnitude below 2^53. Counts
+are integral while prices, contract conversion and cashflows use f64.
+
+Supply unique fill IDs and exact contract specifications. Positive lots buy.
+Effective times must increase strictly between marks. Equal timestamps,
+fills on a mark and fills after the last mark are rejected. Each fill must
+be available at or after its effective time and by cutoff. Late evidence
+can revise a historical calculation. The caller provides complete history.
+
+Accrue each price move on the preceding position. Split a reversal into
+closed and newly opened lots at one fill price. Only the next official
+mark generates the interval cashflow. Adding realized P&L again would
+double count it. Fees and intraday collateral remain outside this calculation.
+
+To continue before expiry, use the last mark, remaining lots and unchanged
+lot size with only subsequent fills. Carry outstanding payments separately.
+Expiry settles the residual position to zero. Peak shortfall spans the
+supplied window and assumes a zero starting cash balance.
+
+In the linear example buy one lot at 110,000 against a two-lot short.
+Buy three at 100,000 to close the last short and open two long. The two
+settlements are minus 17,500 and minus 7,500 USD.

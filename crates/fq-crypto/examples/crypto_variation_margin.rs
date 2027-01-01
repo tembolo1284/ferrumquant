@@ -27,6 +27,26 @@ fn main() -> Result<(), CryptoError> {
             r.peak_shortfall.amount(),
             q.amount()
         );
+        let fill = |dt, signed_lots, price| FuturesFill {
+            contract: c.clone(),
+            fill_id: format!("paper-{dt}"),
+            effective_unix_ms: t + dt,
+            available_unix_ms: t + dt + 1,
+            signed_lots,
+            price,
+        };
+        let fills = [fill(5, 1, 110_000.0), fill(15, 3, 100_000.0)];
+        let path = FuturesPosition { opening_lots: -2, contracts_per_lot: 1.0, fills: &fills };
+        let r = position_margin(&c, "paper", path, &mark(0, 0, 100_000.0), &events, t + 21, fx)?;
+        println!(
+            "path-v1 {style:?} {} due={:.6} later={:.6} net={:.6} peak={:.6} remaining={}",
+            r.net_native.currency(),
+            r.due_by_cutoff.amount(),
+            r.due_later.amount(),
+            r.net_native.amount(),
+            r.peak_shortfall.amount(),
+            r.remaining_lots
+        );
     }
     Ok(())
 }

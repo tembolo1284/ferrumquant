@@ -112,7 +112,10 @@ pub use surface::{SurfaceSlice, VolSurface};
 pub use surface_basis::{BasisSelection, BasisTrial, refit_prior_basis, select_surface_basis};
 pub use surface_fit::{ExpiryFit, SurfaceFit, SurfaceFitError, SurfaceInput, SurfaceNode, SurfaceWeights, fit_option_surface};
 pub use surface_scenario::{IsolatedMoveError, SurfaceAttribution, SurfaceLegPnl, SurfaceMove, SurfaceScenario, run_surface_scenario};
-pub use variation_margin::{MarginEvent, SettlementMark, VariationCashflow, VariationReport, variation_margin};
+pub use variation_margin::{
+    FillEffect, FuturesFill, FuturesPosition, MarginEvent, PositionReport, SettlementMark, VariationCashflow, VariationReport, position_margin,
+    variation_margin,
+};
 
 #[derive(Debug, Clone, PartialEq, Error)]
 pub enum CryptoError {
