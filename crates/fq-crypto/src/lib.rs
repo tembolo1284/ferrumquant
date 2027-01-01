@@ -13,8 +13,8 @@
 //! Values here are checked `f64` analytics. Authoritative quantities, cash,
 //! fees, rounding, lot/tick rules, margin, and admission remain the caller's
 //! responsibility at the exact-amount boundary. These functions neither post
-//! accounting events nor issue approvals. Collateral is account policy and
-//! is not inferred from an instrument's settlement currency.
+//! accounting events nor issue approvals. Collateral valuation uses explicit
+//! scenario inputs. Eligibility and reservations remain account policy.
 //!
 //! ```
 //! use fq_crypto::{Asset, AssetPair, ContractKind, ContractSpec, Payoff};
@@ -42,6 +42,7 @@ use thiserror::Error;
 
 pub mod basis_risk;
 pub mod carry;
+pub mod collateral;
 pub mod costs;
 pub mod economics;
 pub mod financing;
@@ -79,6 +80,7 @@ pub mod variation_margin;
 
 pub use basis_risk::{BasisBucket, BasisRisk, BasisShock, QuoteDifferences, Repricing};
 pub use carry::{CarryReport, CashAndCarry};
+pub use collateral::{CollateralCoverage, CollateralLine, CollateralLot, CollateralReport, CollateralTerms, collateral_coverage};
 pub use costs::{ExecutionCosts, StrategyCosts};
 pub use economics::{BasisReport, CarryFactors, FundingRate, FundingRateSource, SpotQuote};
 pub use financing::{FinancingCurve, RateConvention, RateNode, financed_carry};

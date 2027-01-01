@@ -1,6 +1,6 @@
 # Crypto coverage and remaining depth
 
-Coverage after Batch 31. The crate provides a working
+Coverage after Batch 32. The crate provides a working
 vanilla analytics core for controlled research. Test counts measure specific
 behaviors; they do not establish coverage of every crypto product or venue.
 There is no meaningful single completion percentage for an open-ended universe.
@@ -13,6 +13,7 @@ There is no meaningful single completion percentage for an open-ended universe.
 | European options | Quote/base payoffs, Black-76, IV, spot/forward Greeks, frozen-IV theta/rho, same-pair books, expiry fixings and cashflow PV, held-to-expiry economic P&L | Venue lifecycle, partial closes, additional numerical and market references |
 | Volatility | Single-expiry chain diagnostics, checked bid/mid/ask smiles, smooth mixture fit with optional bounded wings and common K/F surface fits with independent or shared weights and recalibrated premium risk | Wider market samples and model comparisons |
 | Financing | Currency-specific simple/continuous curves, borrow/lend benchmarks | Credit/default, utilization, capacity and actual financing availability |
+| Collateral | Direct spot bids, asset haircuts, stressed coverage | Intraday liquidity, financing costs and concentration |
 | Market-input risk | Retained source evidence, freshness policy, anchored fits, spot/forward quote buckets, zero-rate anchor buckets and joint input scenarios, option premium buckets | Instrument-quote curve risk, quote-to-hedge mappings |
 | Portfolio risk | Multi-expiry same-pair valuation, expiry buckets, joint input/IV scenarios, recalibrated surface scenarios with native PV, retranslation and interaction effects | Cross-pair/currency aggregation, realized P&L explain and correlation scenarios |
 | Swaps/exotics | Reusable library and GPU numerical building blocks | Crypto funding/TRS contracts and selected Asian/barrier/lookback/digital products |
@@ -66,6 +67,7 @@ Batch 28 adds offline European cashflows in crypto-option-settlement.md.
 Batch 29 covers premiums, fees and event-time translation in crypto-expiry-pnl.md.
 Batch 30 adds dated futures cashflows in crypto-variation-margin.md.
 Batch 31 adds changing futures positions in crypto-variation-margin.md.
+Batch 32 adds offline collateral coverage in crypto-collateral.md.
 Market validation remains open.
 
 ## Later crypto plus FX strategies
