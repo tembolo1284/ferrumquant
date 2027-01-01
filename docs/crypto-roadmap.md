@@ -1,6 +1,6 @@
 # Crypto coverage and remaining depth
 
-Assessment: 2026-12-30, coverage after Batch 28. The crate provides a working
+Assessment: 2026-12-30, coverage after Batch 29. The crate provides a working
 vanilla analytics core for controlled research. Test counts measure specific
 behaviors; they do not establish coverage of every crypto product or venue.
 There is no meaningful single completion percentage for an open-ended universe.
@@ -10,7 +10,7 @@ There is no meaningful single completion percentage for an open-ended universe.
 | Spot | Typed assets/pairs, valuation, explicit same-pair conversion, costs | Reference market datasets, venue fee schedules and adapters |
 | Dated futures | Linear/inverse economics, basis/carry, explicit financing benchmarks, anchored forward fits | Variation margin, detailed settlement conventions, futures-forward convexity |
 | Perpetuals | Linear/inverse P&L, discrete funding events and position changes, historical/announced/forecast funding reports | Venue-specific caps/marks and calendars, joint stochastic price/funding valuation |
-| European options | Quote/base payoffs, Black-76, IV, spot/forward Greeks, frozen-IV theta/rho, same-pair books, expiry fixings and cashflow PV | Venue lifecycle, realized P&L, additional numerical and market references |
+| European options | Quote/base payoffs, Black-76, IV, spot/forward Greeks, frozen-IV theta/rho, same-pair books, expiry fixings and cashflow PV, held-to-expiry economic P&L | Venue lifecycle, partial closes, additional numerical and market references |
 | Volatility | Single-expiry chain diagnostics, checked bid/mid/ask smiles, smooth mixture fit with optional bounded wings and common K/F surface fits with independent or shared weights and recalibrated premium risk | Wider market samples and model comparisons |
 | Financing | Currency-specific simple/continuous curves, borrow/lend benchmarks | Credit/default, utilization, capacity and actual financing availability |
 | Market-input risk | Retained source evidence, freshness policy, anchored fits, spot/forward quote buckets, zero-rate anchor buckets and joint input scenarios, option premium buckets | Instrument-quote curve risk, quote-to-hedge mappings |
@@ -63,6 +63,7 @@ Batch 25 checks feasible held-out prices across neighbouring spreads in crypto-s
 Batch 26 tests calendar ordering at common K/F in crypto-calendar-bounds.md.
 Batch 27 measures simultaneous quote robustness in crypto-quote-robustness.md.
 Batch 28 adds offline European cashflows in crypto-option-settlement.md.
+Batch 29 covers premiums, fees and event-time translation in crypto-expiry-pnl.md.
 Market validation remains open.
 
 ## Later crypto plus FX strategies
