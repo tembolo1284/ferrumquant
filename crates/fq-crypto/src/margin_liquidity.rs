@@ -41,6 +41,18 @@ pub struct LiquidityReport {
     pub first_gap_check_unix_ms: Option<u64>,
 }
 
+/// One currency, with debits tested before receipts at each instant.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CashPath {
+    pub steps: Vec<LiquidityStep>,
+    pub balance_at_cutoff: Money,
+    pub closing_balance: Money,
+    pub total_interest: Money,
+    pub peak_credit: Money,
+    pub peak_shortfall: Money,
+    pub first_gap_check_unix_ms: Option<u64>,
+}
+
 /// Replay known settlements, then project their cash effects through the horizon.
 /// The path continues hypothetically beyond the limit to quantify the funding gap.
 pub fn margin_liquidity(
@@ -53,7 +65,27 @@ pub fn margin_liquidity(
     terms: &LiquidityTerms,
 ) -> Result<LiquidityReport, CryptoError> {
     let margin = position_margin(contract, source, position, baseline, events, as_of_unix_ms, None)?;
-    let unit = contract.settlement_currency();
+    let path = project_cash(&margin, terms, &[])?;
+    Ok(LiquidityReport {
+        model_version: 1,
+        net_after_financing: Money::new(margin.net_native.amount() - path.total_interest.amount(), contract.settlement_currency().clone())?,
+        margin,
+        terms: terms.clone(),
+        steps: path.steps,
+        balance_at_cutoff: path.balance_at_cutoff,
+        closing_balance: path.closing_balance,
+        total_interest: path.total_interest,
+        peak_credit: path.peak_credit,
+        peak_shortfall: path.peak_shortfall,
+        first_gap_check_unix_ms: path.first_gap_check_unix_ms,
+    })
+}
+
+// Additional signed settlement units have explicit cash times. Only VM receipts use the lag.
+pub(crate) fn project_cash(margin: &PositionReport, terms: &LiquidityTerms, extra: &[(u64, f64)]) -> Result<CashPath, CryptoError> {
+    let baseline = &margin.baseline;
+    let as_of_unix_ms = margin.as_of_unix_ms;
+    let unit = baseline.contract.settlement_currency();
     let money = |x| Money::new(x, unit.clone());
     let end = terms.horizon_unix_ms;
     let curve = &terms.borrowing;
@@ -93,6 +125,14 @@ pub fn margin_liquidity(
             grid.entry(at).or_default().1 = x;
         }
     }
+    for &(at, x) in extra {
+        if at < last || at > end || !x.is_finite() {
+            return Err(Invalid("invalid additional cashflow"));
+        }
+        let (debit, receipt) = grid.entry(at).or_default();
+        *debit = checked("package debit", *debit + (-x).max(0.0))?;
+        *receipt = checked("package receipt", *receipt + x.max(0.0))?;
+    }
     let mut cash = terms.opening_cash.amount();
     let mut cutoff = cash;
     let mut cost = 0.0;
@@ -129,11 +169,7 @@ pub fn margin_liquidity(
         });
         last = at;
     }
-    Ok(LiquidityReport {
-        model_version: 1,
-        net_after_financing: money(margin.net_native.amount() - cost)?,
-        margin,
-        terms: terms.clone(),
+    Ok(CashPath {
         steps,
         balance_at_cutoff: money(cutoff)?,
         closing_balance: money(cash)?,

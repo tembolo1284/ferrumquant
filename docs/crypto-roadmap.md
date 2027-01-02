@@ -1,6 +1,6 @@
 # Crypto coverage and remaining depth
 
-Coverage after Batch 33. The crate provides a working
+Coverage after Batch 34. The crate provides a working
 vanilla analytics core for controlled research. Test counts measure specific
 behaviors; they do not establish coverage of every crypto product or venue.
 There is no meaningful single completion percentage for an open-ended universe.
@@ -8,7 +8,7 @@ There is no meaningful single completion percentage for an open-ended universe.
 | Area | Working coverage | Remaining depth |
 | --- | --- | --- |
 | Spot | Typed assets/pairs, valuation, explicit same-pair conversion, costs | Reference market datasets, venue fee schedules and adapters |
-| Dated futures | Linear/inverse economics, basis/carry, explicit financing benchmarks, anchored forward fits, variation margin with partial closes and reversals | Intraday collateral, detailed settlement conventions, futures-forward convexity |
+| Dated futures | Linear/inverse economics, basis/carry, explicit financing benchmarks, anchored forward fits, variation margin with partial closes and reversals, fixed linear cash-and-carry replay | Intraday collateral, detailed settlement conventions, futures-forward convexity |
 | Perpetuals | Linear/inverse P&L, discrete funding events and position changes, historical/announced/forecast funding reports | Venue-specific caps/marks and calendars, joint stochastic price/funding valuation |
 | European options | Quote/base payoffs, Black-76, IV, spot/forward Greeks, frozen-IV theta/rho, same-pair books, expiry fixings and cashflow PV, held-to-expiry economic P&L | Venue lifecycle, partial closes, additional numerical and market references |
 | Volatility | Single-expiry chain diagnostics, checked bid/mid/ask smiles, smooth mixture fit with optional bounded wings and common K/F surface fits with independent or shared weights and recalibrated premium risk | Wider market samples and model comparisons |
@@ -69,6 +69,7 @@ Batch 30 adds dated futures cashflows in crypto-variation-margin.md.
 Batch 31 adds changing futures positions in crypto-variation-margin.md.
 Batch 32 adds offline collateral coverage in crypto-collateral.md.
 Batch 33 adds dated margin liquidity scenarios in crypto-margin-liquidity.md.
+Batch 34 reconciles dated cash-and-carry legs in crypto-carry-replay.md.
 Market validation remains open.
 
 ## Later crypto plus FX strategies

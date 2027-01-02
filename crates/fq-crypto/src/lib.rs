@@ -42,6 +42,7 @@ use thiserror::Error;
 
 pub mod basis_risk;
 pub mod carry;
+pub mod carry_replay;
 pub mod collateral;
 pub mod costs;
 pub mod economics;
@@ -81,6 +82,7 @@ pub mod variation_margin;
 
 pub use basis_risk::{BasisBucket, BasisRisk, BasisShock, QuoteDifferences, Repricing};
 pub use carry::{CarryReport, CashAndCarry};
+pub use carry_replay::{CarryReplay, CarryTrade, replay_carry};
 pub use collateral::{CollateralCoverage, CollateralLine, CollateralLot, CollateralReport, CollateralTerms, collateral_coverage};
 pub use costs::{ExecutionCosts, StrategyCosts};
 pub use economics::{BasisReport, CarryFactors, FundingRate, FundingRateSource, SpotQuote};
@@ -92,7 +94,7 @@ pub use funding_valuation::{FundingReport, ValuedFundingCashflow, value_funding}
 pub use implied::implied_volatility;
 pub use input_scenario::{InputBookValue, InputScenario, InputScenarioReport, InputScenarioResult, run_input_scenarios};
 pub use inverse_iv::{InverseCheck, InverseTick, check_inverse_iv};
-pub use margin_liquidity::{LiquidityReport, LiquidityStep, LiquidityTerms, margin_liquidity};
+pub use margin_liquidity::{CashPath, LiquidityReport, LiquidityStep, LiquidityTerms, margin_liquidity};
 pub use market_inputs::{BidAsk, ObservationTimes, PriceObservation, QuoteInstrument, QuoteWindow};
 pub use market_strip::{ForwardQuote, MarketStrip};
 pub use option_book::{SurfaceBookValue, SurfacePosition, value_option_book};
