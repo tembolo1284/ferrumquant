@@ -13,6 +13,7 @@ cargo run -p fq-crypto --example crypto_settlement --locked
 cargo run -p fq-crypto --example crypto_expiry_pnl --locked
 cargo run -p fq-crypto --example crypto_variation_margin --locked
 cargo run -p fq-crypto --example crypto_collateral --locked
+cargo run -p fq-crypto --example crypto_liquidity --locked
 cargo run -p fq-crypto --example crypto_smile --locked
 cargo run -p fq-crypto --example crypto_surface --locked
 cargo run -p fq-crypto --example crypto_scenarios --locked

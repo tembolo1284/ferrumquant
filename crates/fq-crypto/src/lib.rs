@@ -53,6 +53,7 @@ pub mod funding_valuation;
 pub mod implied;
 pub mod input_scenario;
 pub mod inverse_iv;
+pub mod margin_liquidity;
 pub mod market_inputs;
 pub mod market_strip;
 pub mod option_book;
@@ -91,6 +92,7 @@ pub use funding_valuation::{FundingReport, ValuedFundingCashflow, value_funding}
 pub use implied::implied_volatility;
 pub use input_scenario::{InputBookValue, InputScenario, InputScenarioReport, InputScenarioResult, run_input_scenarios};
 pub use inverse_iv::{InverseCheck, InverseTick, check_inverse_iv};
+pub use margin_liquidity::{LiquidityReport, LiquidityStep, LiquidityTerms, margin_liquidity};
 pub use market_inputs::{BidAsk, ObservationTimes, PriceObservation, QuoteInstrument, QuoteWindow};
 pub use market_strip::{ForwardQuote, MarketStrip};
 pub use option_book::{SurfaceBookValue, SurfacePosition, value_option_book};
